@@ -1,0 +1,41 @@
+datasets:
+  mucars:
+    name: MUCars 2024 — Moroccan Used Cars Dataset
+    page: https://data.mendeley.com/datasets/vjrbcb2rrt/2
+    licence: CC BY 4.0
+    env_url: MUCARS_DATA_URL
+    downloaded_at: '2026-12-03T14:46:00+00:00'
+    files:
+    - name: cars_dataframe.csv
+      size: 22812236
+      sha256: cb3574e38f34adfd70ee08d18c7748899fe86dc01338b50562bf91bcd145e749
+      rows: 101896
+    url: https://data.mendeley.com/public-files/datasets/vjrbcb2rrt/files/4fba8014-963a-41ae-ba80-4ed77ea032b1/file_downloaded
+  avito2025:
+    name: Avito-2025 — avito.ma listings (CarPriceMA repo)
+    page: https://github.com/Rhaoufalkhadija/CarPriceMA
+    licence: none stated (public research scrape of public listings, July 2025)
+    env_url: AVITO2025_DATA_URL
+    downloaded_at: '2026-12-03T15:18:08+00:00'
+    files:
+    - name: avito_pfm1.csv
+      size: 3356378
+      sha256: 4948740047e1efb08062e02f0782ff0fa9a5802b3a33ce24199b0a2d8bb8dcb6
+      rows: 11749
+    - name: avito_pfm2.csv
+      size: 3145775
+      sha256: ca1496a8e5245a78e7e059c0161deddf1d5d4542f493fb1f4509082ff35af0a0
+      rows: 11093
+    url: https://raw.githubusercontent.com/Rhaoufalkhadija/CarPriceMA/main/Data/avito_pfm1.csv,https://raw.githubusercontent.com/Rhaoufalkhadija/CarPriceMA/main/Data/avito_pfm2.csv
+  avito2026:
+    name: Avito-2026 — avito.ma listings (Piktoss repo)
+    page: https://github.com/Piktoss/UsedCarsPricePredection-morocco
+    licence: none stated (public research scrape of public listings, 2026)
+    env_url: AVITO2026_DATA_URL
+    downloaded_at: '2026-12-03T15:18:10+00:00'
+    files:
+    - name: cars_raw.csv
+      size: 2645568
+      sha256: bdedab8a026c12fb0d4726070bf1bc0382f048e8d12e58382c13c766a4e89e9a
+      rows: 12862
+    url: https://raw.githubusercontent.com/Piktoss/UsedCarsPricePredection-morocco/main/data/cars_raw.csv

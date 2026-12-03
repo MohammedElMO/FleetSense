@@ -1,0 +1,8 @@
+tune: true
+defaults:
+  iterations: 500
+  learning_rate: 0.08
+  depth: 8
+  l2_leaf_reg: 3.0
+  random_strength: 1.0
+  bagging_temperature: 1.0

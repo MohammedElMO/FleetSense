@@ -1,0 +1,48 @@
+name: fleetsense
+
+# ml-api (FastAPI) + trainer (on demand) + frontend (Next.js).
+# Spring Boot will join later; big data services live in docker-compose.bigdata.yml.
+
+services:
+  ml-api:
+    build:
+      context: ./ml
+      target: api
+    env_file: .env
+    environment:
+      ARTIFACTS_DIR: /app/ml/artifacts
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./ml/artifacts:/app/ml/artifacts:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://localhost:8000/api/ai/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 10s
+
+  trainer:
+    build:
+      context: ./ml
+      target: trainer
+    env_file: .env
+    environment:
+      DATA_DIR: /app/data
+      ARTIFACTS_DIR: /app/ml/artifacts
+    volumes:
+      - ./data:/app/data
+      - ./ml/artifacts:/app/ml/artifacts
+      - ./ml/mlruns:/app/ml/mlruns
+    profiles: ["tools"]   # run on demand: docker compose run --rm trainer ...
+
+  frontend:
+    build:
+      context: ./frontend
+    environment:
+      API_BASE_URL: http://ml-api:8000
+    ports:
+      - "3000:3000"
+    depends_on:
+      ml-api:
+        condition: service_healthy

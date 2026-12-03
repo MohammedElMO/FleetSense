@@ -1,0 +1,4 @@
+# Global FleetSense ML settings (all tasks).
+seed: 42
+currency: MAD
+mlflow_experiment_prefix: fleetsense

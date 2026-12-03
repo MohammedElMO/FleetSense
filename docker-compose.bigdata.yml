@@ -1,0 +1,12 @@
+# PLACEHOLDER — Big data stack (owner: Amine).
+#
+# Will define the services for features 8 (Market Pulse) and 9 (Data Platform
+# Monitor): hdfs, hive, spark, kafka, airflow.
+#
+# Until then this file intentionally defines no services. Usage will be:
+#   docker compose -f docker-compose.bigdata.yml up -d
+#
+# Rules when filling this in:
+#   - share the `fleetsense` network with docker-compose.yml;
+#   - read dataset URLs and paths from .env like every other service;
+#   - Spark jobs live in bigdata/spark/jobs and reuse ml/ feature logic.

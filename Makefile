@@ -1,0 +1,51 @@
+# FleetSense — one entry point for humans and agents.
+# Everything Python runs through uv; everything also runs in Docker.
+
+UV        ?= uv
+SUBMODELS ?=
+TRIALS    ?=
+RUN       ?=
+SUBMODEL  ?=
+
+# Extra args forwarded to training (subset of submodels / tuning budget).
+TRAIN_ARGS := $(if $(SUBMODELS),--submodels $(SUBMODELS)) $(if $(TRIALS),--trials $(TRIALS))
+
+.PHONY: setup data train promote api front gen-api test lint up down
+
+setup:            ## Install everything (uv sync + frontend install)
+	$(UV) sync --directory ml --all-groups
+	cd frontend && pnpm install
+
+data:             ## All car sources: download if missing -> clean -> merged Parquet
+	$(UV) run --directory ml python -m fleetsense_ml.data.sources.merged.prepare
+
+train:            ## Train all resale submodels, promote champion. Vars: SUBMODELS, TRIALS
+	$(UV) run --directory ml python -m fleetsense_ml.tasks.resale.train $(TRAIN_ARGS)
+
+promote:          ## Manual champion choice: make promote RUN=<id> SUBMODEL=<name>
+	$(UV) run --directory ml python -m fleetsense_ml.tasks.resale.promote --run $(RUN) --submodel $(SUBMODEL)
+
+api:              ## FastAPI dev server on :8000
+	$(UV) run --directory ml uvicorn fleetsense_api.main:app --reload --port 8000
+
+front:            ## Next.js dev server on :3000
+	cd frontend && pnpm dev
+
+gen-api:          ## Regenerate the typed client from the running API's OpenAPI
+	cd frontend && pnpm gen:api
+
+test:             ## pytest + vitest
+	$(UV) run --directory ml pytest
+	cd frontend && pnpm test
+
+lint:             ## ruff + mypy + eslint + tsc
+	$(UV) run --directory ml ruff check src tests
+	$(UV) run --directory ml ruff format --check src tests
+	$(UV) run --directory ml mypy src/fleetsense_ml/core src/fleetsense_ml/tasks
+	cd frontend && pnpm lint && pnpm typecheck
+
+up:               ## Full stack in Docker (ml-api + frontend)
+	docker compose up --build -d
+
+down:             ## Stop the stack
+	docker compose down

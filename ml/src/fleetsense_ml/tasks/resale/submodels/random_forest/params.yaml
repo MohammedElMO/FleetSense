@@ -1,0 +1,6 @@
+tune: true
+defaults:
+  n_estimators: 200
+  max_depth: 20
+  min_samples_leaf: 2
+  max_features: 0.7

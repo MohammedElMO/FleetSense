@@ -1,0 +1,29 @@
+# Feature 1 — Resale Value Predictor. Every knob of the task lives here.
+task: resale
+dataset: merged             # all car-listing sources combined (data/sources/merged)
+target: price_mad
+champion_metric: mae        # lowest test MAE (MAD) wins
+log_target: true            # models fit log1p(price); every reported number is MAD
+
+seed: 42
+reference_year: 2024        # MUCars listings were scraped in 2024 (age = reference_year - year)
+default_km_per_year: 30000  # rental cars drive more than private ones (~15k)
+years_ahead_max: 5
+conformal_coverage: 0.90
+
+split:
+  train: 0.70
+  calibration: 0.15
+  test: 0.15
+
+cv_folds: 5
+optuna_trials: 30           # same budget for every tuned submodel (override: make train TRIALS=10)
+
+group_column: model         # GroupKFold-by-model = score on cars never seen in training
+
+# Cleaning bounds (used by data/sources/mucars/clean.py).
+bounds:
+  price_mad: [5000, 3000000]
+  year: [1980, 2030]
+  km: [0, 1500000]
+  fiscal_hp: [1, 60]

@@ -1,0 +1,45 @@
+# --- FleetSense ---
+# Data (never commit datasets)
+data/raw/*
+data/interim/*
+data/processed/*
+!data/raw/.gitkeep
+!data/interim/.gitkeep
+!data/processed/.gitkeep
+!data/README.md
+!data/catalog.yaml
+
+# Model artifacts & experiment tracking (never commit models)
+ml/artifacts/*
+!ml/artifacts/.gitkeep
+ml/mlruns/*
+!ml/mlruns/.gitkeep
+
+# Env
+.env
+*.env.local
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+coverage/
+frontend/next-env.d.ts
+frontend/tsconfig.tsbuildinfo
+
+# Notebooks
+.ipynb_checkpoints/
+
+# OS / editors
+.DS_Store
+.idea/
+*.log
