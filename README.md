@@ -1,1 +1,46 @@
 BismiAllah
+
+# FleetSense
+
+**Which vehicles should a Moroccan car-rental agency buy, within a budget, to
+maximize profit?** FleetSense answers it as a chain of AI features, each with
+its own endpoint and its own Model Lab screen. Read `AGENTS.md` first — it is
+the map of the repository.
+
+## Quick start
+
+```bash
+cp .env.example .env && cp frontend/.env.example frontend/.env.local
+make setup          # uv sync (Python) + pnpm install (front end)
+make train          # downloads the data if missing, trains all submodels, promotes the champion
+make api            # FastAPI on :8000
+make front          # Next.js on :3000  ->  open http://localhost:3000/lab/resale
+```
+
+Or everything in Docker: `make up` (API :8000 + front end :3000).
+
+| Command | Does |
+|---|---|
+| `make data` | download all car sources if missing → clean → merged Parquet |
+| `make train` | train every submodel, compare, promote the champion (`SUBMODELS=`, `TRIALS=`) |
+| `make promote RUN=<id> SUBMODEL=<name>` | choose the champion by hand |
+| `make gen-api` | regenerate the typed front-end client from the API's OpenAPI |
+| `make test` / `make lint` | pytest + vitest / ruff + mypy + eslint + tsc |
+| `make up` / `make down` | full stack in Docker |
+
+Requirements: [uv](https://docs.astral.sh/uv/) and [pnpm](https://pnpm.io/)
+(or only Docker). Python and Node versions are pinned (`ml/.python-version`,
+package manager lockfiles).
+
+## Repository layout
+
+`ml/` training + AI API · `frontend/` Next.js Model Lab · `data/` datasets
+(git-ignored) · `bigdata/` Spark/Kafka (placeholder) · `backend/` Spring Boot
+(placeholder) · `docs/` architecture, checklists, decisions, reports.
+
+## The features
+
+| # | Feature | Status |
+|---|---|---|
+| 1 | Resale Value Predictor | **ready** — `/lab/resale` |
+| 2-9 | Depreciation, Rental Price, Demand, Profitability, Risk, Optimizer, Market Pulse, Monitor | planned (see `frontend/src/lab/registry.ts`) |
