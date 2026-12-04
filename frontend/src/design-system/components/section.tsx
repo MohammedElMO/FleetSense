@@ -1,8 +1,7 @@
 import type { ReactNode } from "react";
-
 import { cn } from "@/lib/utils";
 
-/** A titled block of a feature page. */
+/** A titled block within a feature page. Consistent vertical rhythm. */
 export function Section({
   title,
   description,
@@ -15,11 +14,18 @@ export function Section({
   className?: string;
 }) {
   return (
-    <section className={cn("space-y-3", className)}>
+    <section className={cn("space-y-4", className)}>
       {title ? (
-        <div>
-          <h2 className="text-lg font-semibold">{title}</h2>
-          {description ? <p className="text-sm text-muted-foreground">{description}</p> : null}
+        <div className="space-y-1">
+          <h2
+            className="text-[17px] font-semibold tracking-tight text-[--fs-text]"
+            style={{ fontFamily: "var(--fs-font-heading)" }}
+          >
+            {title}
+          </h2>
+          {description ? (
+            <p className="text-sm text-[--fs-text-muted] leading-relaxed">{description}</p>
+          ) : null}
         </div>
       ) : null}
       {children}

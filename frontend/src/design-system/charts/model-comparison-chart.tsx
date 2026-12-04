@@ -80,10 +80,10 @@ function MetricBar({
                 key={entry.name}
                 fill={
                   entry.isChampion
-                    ? "var(--primary)"
-                    : "var(--chart-3)"
+                    ? "var(--fs-chart-blue)"
+                    : "var(--fs-chart-neutral)"
                 }
-                opacity={entry.isChampion ? 1 : 0.55}
+                opacity={entry.isChampion ? 1 : 0.6}
               />
             ))}
           </Bar>

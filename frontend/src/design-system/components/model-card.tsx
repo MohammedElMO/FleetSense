@@ -1,26 +1,33 @@
 import type { ReactNode } from "react";
 
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-
-/** Free-form model card section (facts about the served model). */
 export function ModelCard({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-base">{title}</CardTitle>
-      </CardHeader>
-      <CardContent>{children}</CardContent>
-    </Card>
+    <div className="rounded-[var(--fs-radius-card)] border border-[--fs-border] bg-[--fs-surface] shadow-[var(--fs-shadow-card)]">
+      <div className="border-b border-[--fs-border] px-5 py-4">
+        <h3
+          className="text-[14px] font-semibold text-[--fs-text]"
+          style={{ fontFamily: "var(--fs-font-heading)" }}
+        >
+          {title}
+        </h3>
+      </div>
+      <div className="p-5">{children}</div>
+    </div>
   );
 }
 
 export function FactList({ facts }: { facts: { label: string; value: ReactNode }[] }) {
   return (
-    <dl className="grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-2">
+    <dl className="divide-y divide-[--fs-border]">
       {facts.map((f) => (
-        <div key={f.label} className="flex justify-between gap-4 border-b border-dashed py-1">
-          <dt className="text-sm text-muted-foreground">{f.label}</dt>
-          <dd className="text-sm font-medium tabular-nums text-right">{f.value}</dd>
+        <div
+          key={f.label}
+          className="flex items-center justify-between gap-6 py-2.5"
+        >
+          <dt className="text-[13px] text-[--fs-text-muted]">{f.label}</dt>
+          <dd className="text-[13px] font-medium tabular-nums text-[--fs-text] text-right">
+            {f.value}
+          </dd>
         </div>
       ))}
     </dl>
