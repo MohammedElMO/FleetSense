@@ -43,4 +43,5 @@ package manager lockfiles).
 | # | Feature | Status |
 |---|---|---|
 | 1 | Resale Value Predictor | **ready** — `/lab/resale` |
-| 2-9 | Depreciation, Rental Price, Demand, Profitability, Risk, Optimizer, Market Pulse, Monitor | planned (see `frontend/src/lab/registry.ts`) |
+| 2 | Depreciation Explorer | **ready** — `/lab/depreciation` |
+| 3-9 | Rental Price, Demand, Profitability, Risk, Optimizer, Market Pulse, Monitor | planned (see `frontend/src/lab/registry.ts`) |

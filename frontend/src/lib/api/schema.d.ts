@@ -81,6 +81,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/ai/depreciation/predict": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Project */
+        post: operations["project_api_ai_depreciation_predict_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -126,6 +143,78 @@ export interface components {
          */
         ModelCardResponse: {
             [key: string]: unknown;
+        };
+        /**
+         * ProjectionRequest
+         * @example {
+         *       "city": "Casablanca",
+         *       "fiscal_hp": 6,
+         *       "fuel": "Diesel",
+         *       "gearbox": "Manual",
+         *       "km": 85000,
+         *       "make": "Dacia",
+         *       "model": "Sandero",
+         *       "year": 2019
+         *     }
+         */
+        ProjectionRequest: {
+            /**
+             * Make
+             * @example Dacia
+             */
+            make: string;
+            /**
+             * Model
+             * @example Sandero
+             */
+            model: string;
+            /**
+             * Year
+             * @example 2019
+             */
+            year: number;
+            /**
+             * Km
+             * @example 85000
+             */
+            km: number;
+            /**
+             * Fuel
+             * @example Diesel
+             */
+            fuel: string;
+            /**
+             * Gearbox
+             * @example Manual
+             */
+            gearbox: string;
+            /**
+             * Fiscal Hp
+             * @example 6
+             */
+            fiscal_hp: number;
+            /**
+             * City
+             * @example Casablanca
+             */
+            city: string;
+            /**
+             * Condition
+             * @example Good
+             */
+            condition?: string | null;
+            /** Origin */
+            origin?: string | null;
+            /** First Owner */
+            first_owner?: string | null;
+            /** Doors */
+            doors?: number | null;
+            /** Km Per Year */
+            km_per_year: number;
+            /** Years Ahead */
+            years_ahead: number;
+            /** Purchase Price */
+            purchase_price?: number | null;
         };
         /**
          * ResaleOptions
@@ -246,6 +335,22 @@ export interface components {
              * @default []
              */
             warnings: string[];
+        };
+        /** Scenario */
+        Scenario: {
+            /** Annual Km */
+            annual_km: number;
+            estimate: components["schemas"]["ResaleResponse"];
+            /** Loss */
+            loss: number;
+            /** Monthly Loss */
+            monthly_loss: number;
+            /** Loss Per Km */
+            loss_per_km: number;
+            /** Retained */
+            retained: number | null;
+            /** Purchase Gap */
+            purchase_gap: number | null;
         };
         /** ValidationError */
         ValidationError: {
@@ -369,6 +474,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ResaleResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    project_api_ai_depreciation_predict_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProjectionRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Scenario"][];
                 };
             };
             /** @description Validation Error */

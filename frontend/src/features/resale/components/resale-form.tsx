@@ -33,9 +33,11 @@ function FormCard({
 export function ResaleForm({
   onSubmit,
   pending,
+  projection,
 }: {
   onSubmit: (car: ResaleRequest) => void;
   pending: boolean;
+  projection?: React.ReactNode;
 }) {
   const { data: options } = useResaleOptions();
   const form = useForm<ResaleFormValues>({
@@ -56,6 +58,12 @@ export function ResaleForm({
   return (
     <Form {...form}>
       <form
+        onChange={(event) => {
+          const target = event.target;
+          if (target instanceof HTMLSelectElement && target.name === "make") {
+            form.resetField("model");
+          }
+        }}
         onSubmit={form.handleSubmit((values) => onSubmit(values as ResaleRequest))}
         className="space-y-4"
       >
@@ -104,18 +112,19 @@ export function ResaleForm({
         <FormCard title="Market &amp; usage">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <SelectField name="city" label="City" options={options?.cities ?? []} />
-            <NumberField
+            {!projection && <NumberField
               name="km_per_year"
               label="Annual mileage (projection)"
               suffix="km"
               description={`Default: ${options?.defaults?.km_per_year ?? 30_000} km/year — rental cars drive more`}
               placeholder={String(options?.defaults?.km_per_year ?? 30_000)}
               min={0}
-            />
+            />}
           </div>
         </FormCard>
 
-        <SubmitBar label="Estimate resale value" pending={pending} />
+        {projection && <FormCard title="Ownership scenario">{projection}</FormCard>}
+        <SubmitBar label={projection ? "Add to comparison" : "Estimate resale value"} pending={pending} />
       </form>
     </Form>
   );

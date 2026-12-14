@@ -10,7 +10,7 @@ export type ResaleResponse = components["schemas"]["ResaleResponse"];
 export type ResaleOptions = components["schemas"]["ResaleOptions"];
 export type ModelCard = components["schemas"]["ModelCardResponse"];
 
-async function unwrap<T>(promise: Promise<{ data?: T; error?: unknown }>): Promise<T> {
+export async function unwrap<T>(promise: Promise<{ data?: T; error?: unknown }>): Promise<T> {
   const { data, error } = await promise;
   if (error !== undefined) {
     if (isApiError(error)) throw new Error(error.error.message);
