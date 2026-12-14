@@ -6,8 +6,8 @@ import { useMutation } from "@tanstack/react-query";
 import { Callout, EmptyState, FeaturePage, LoadingState, RangeLineChart, Section } from "@/design-system";
 import { formatKm, formatMAD, formatNumber, formatPercent } from "@/design-system/format";
 import { ResaleForm, ResaleModelCard, useResaleOptions } from "@/features/resale";
-import { unwrap, type ResaleRequest } from "@/features/resale/api";
-import { api } from "@/lib/api/client";
+import type { ResaleRequest } from "@/features/resale/api";
+import { api, unwrap } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
 
 type Scenario = components["schemas"]["Scenario"];

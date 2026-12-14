@@ -4,12 +4,14 @@ from typing import Any
 
 from fleetsense_ml.core import artifacts
 from fleetsense_ml.core.logging import get_logger
+from fleetsense_ml.tasks.rental.predict import RentalPredictor
 from fleetsense_ml.tasks.resale.predict import ResalePredictor
 
 logger = get_logger(__name__)
 
 # task name -> predictor factory (model, card) -> predictor object
 PREDICTORS = {
+    "rental": RentalPredictor,
     "resale": ResalePredictor.from_champion,
 }
 

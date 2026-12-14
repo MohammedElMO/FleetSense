@@ -89,10 +89,10 @@ export const labFeatures: LabFeature[] = [
     name:        "Rental Price Estimator",
     kind:        "ml",
     mode:        "active",
-    status:      "planned",
+    status:      "ready",
     group:       "market",
     route:       "/lab/rental-price",
-    description: "Predict the optimal daily rental rate from Getaround and Turo market data.",
+    description: "Explore historical Turo rates in MAD and simulate weekly and monthly rental revenue.",
   },
   {
     id:          "demand",

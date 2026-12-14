@@ -16,6 +16,19 @@ setup:            ## Install everything (uv sync + frontend install)
 	$(UV) sync --directory ml --all-groups
 	cd frontend && pnpm install
 
+.PHONY: rental-data turo-mad train-rental rental-options
+rental-options:   ## Add vehicle and location choices to a previously trained rental champion
+	$(UV) run --directory ml python -m fleetsense_ml.tasks.rental.options
+
+train-rental:     ## Train historical US rental estimators from make turo-mad
+	$(UV) run --directory ml python -m fleetsense_ml.tasks.rental.train
+
+turo-mad:         ## Convert Turo alone to MAD at the catalog rate
+	$(UV) run --directory ml python -m fleetsense_ml.data.rental --turo-only
+
+rental-data:      ## Prepare separate Getaround, Turo and TipCar research tables
+	$(UV) run --directory ml python -m fleetsense_ml.data.rental
+
 data:             ## All car sources: download if missing -> clean -> merged Parquet
 	$(UV) run --directory ml python -m fleetsense_ml.data.sources.merged.prepare
 
