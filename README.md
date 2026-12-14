@@ -45,7 +45,12 @@ package manager lockfiles).
 | 1 | Resale Value Predictor | **ready** — `/lab/resale` |
 | 2 | Depreciation Explorer | **ready** — `/lab/depreciation` |
 | 3 | Rental Price Estimator | **experimental** — `/lab/rental-price` |
-| 4-9 | Demand, Profitability, Risk, Optimizer, Market Pulse, Monitor | planned (see `frontend/src/lab/registry.ts`) |
+| 4 | Demand Forecaster | **travel index** — `/lab/demand` |
+| 5-9 | Profitability, Risk, Optimizer, Market Pulse, Monitor | planned (see `frontend/src/lab/registry.ts`) |
+
+Run `make demand` to download 48 UK Civil Aviation Authority tables and prepare
+the [Moroccan airport seasonality index](docs/reports/feature-4-demand.md).
+This feature does not estimate rental occupancy.
 
 For the [rental experiment](docs/reports/feature-3-rental.md), run `make turo-mad`
 and `make train-rental` before starting the API. Retrain older rental champions.

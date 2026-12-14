@@ -16,7 +16,13 @@ setup:            ## Install everything (uv sync + frontend install)
 	$(UV) sync --directory ml --all-groups
 	cd frontend && pnpm install
 
-.PHONY: rental-data turo-mad train-rental rental-options
+.PHONY: rental-data turo-mad train-rental rental-options demand-data demand
+demand-data:      ## Cache public CAA route tables
+	$(UV) run --directory ml python -m fleetsense_ml.tasks.demand.download
+
+demand: demand-data  ## Build and backtest the monthly travel index
+	$(UV) run --directory ml python -m fleetsense_ml.tasks.demand.forecast
+
 rental-options:   ## Add vehicle and location choices to a previously trained rental champion
 	$(UV) run --directory ml python -m fleetsense_ml.tasks.rental.options
 

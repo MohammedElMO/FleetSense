@@ -1,4 +1,8 @@
 datasets:
+  uk_caa:
+    name: UK CAA Table 12.1 international passenger traffic by route
+    page: https://www.caa.co.uk/data-and-analysis/uk-aviation-market/airports/uk-airport-data/
+    licence: UK Civil Aviation Authority, check reuse terms before redistribution
   turo:
     fx:
       mad_per_usd: '10.2075'

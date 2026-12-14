@@ -149,6 +149,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/ai/demand/forecast": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Forecast */
+        get: operations["forecast_api_ai_demand_forecast_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -193,6 +210,51 @@ export interface components {
              * @description odometer at that point
              */
             km: number;
+        };
+        /** DemandCity */
+        DemandCity: {
+            /** City */
+            city: string;
+            /** Airport */
+            airport: string;
+            /** Mae */
+            mae: number;
+            /** Flat Mae */
+            flat_mae: number;
+            /** Seasonal Naive Mae */
+            seasonal_naive_mae: number;
+            /** Points */
+            points: components["schemas"]["DemandPoint"][];
+        };
+        /** DemandPoint */
+        DemandPoint: {
+            /** Month */
+            month: number;
+            /** Index */
+            index: number;
+            /** Low */
+            low: number;
+            /** High */
+            high: number;
+            /** Passengers */
+            passengers: number;
+            /** Observed */
+            observed: number;
+            /** Observed Month */
+            observed_month: string;
+        };
+        /** DemandReport */
+        DemandReport: {
+            /** Run Id */
+            run_id: string;
+            /** First */
+            first: string;
+            /** Last */
+            last: string;
+            /** Year */
+            year: number;
+            /** Cities */
+            cities: components["schemas"]["DemandCity"][];
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -741,6 +803,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    forecast_api_ai_demand_forecast_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DemandReport"];
                 };
             };
         };
