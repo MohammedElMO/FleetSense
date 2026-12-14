@@ -92,7 +92,7 @@ export const labFeatures: LabFeature[] = [
     status:      "ready",
     group:       "market",
     route:       "/lab/rental-price",
-    description: "Explore historical Turo rates in MAD and simulate weekly and monthly rental revenue.",
+    description: "Combine Moroccan city medians with vehicle price factors and simulate gross revenue.",
   },
   {
     id:          "demand",

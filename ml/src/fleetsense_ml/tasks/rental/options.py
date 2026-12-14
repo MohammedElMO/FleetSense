@@ -4,18 +4,26 @@ import hashlib
 import json
 
 import pandas as pd
+import yaml
 
 from fleetsense_ml.core import paths
+from fleetsense_ml.data.rental import benchmarks, source
 
 
-def build_options(data: pd.DataFrame) -> dict:
+def build_options(data: pd.DataFrame, markets: pd.DataFrame) -> dict:
     columns = ["make", "model", "year", "category", "automatic"]
     cars = data[columns].drop_duplicates().sort_values(columns)
-    cities = data.assign(city=data.city.str.strip()).groupby("state").city
+    config = yaml.safe_load((paths.task_dir("rental") / "config.yaml").read_text(encoding="utf-8"))
     return {
         "vehicles": cars.to_dict("records"),
-        "cities": {state: sorted(set(values)) for state, values in cities},
+        "cities": list(dict.fromkeys([*config["moroccan_cities"], *markets.city])),
+        "benchmarks": markets.set_index("city").to_dict("index"),
     }
+
+
+def hybrid_options(data: pd.DataFrame) -> dict:
+    press = source("tipcar", "press.html")
+    return build_options(data, benchmarks(press.read_text(encoding="utf-8")))
 
 
 def main() -> None:
@@ -24,7 +32,9 @@ def main() -> None:
     card = json.loads(path.read_text(encoding="utf-8"))
     if hashlib.sha256(source.read_bytes()).hexdigest() != card["dataset_sha256"]:
         raise ValueError("Rental data does not match champion")
-    card["options"] = build_options(pd.read_csv(source, keep_default_na=False))
+    if "reference_mad" not in card:
+        raise ValueError("Retrain the geography-free model with make train-rental first")
+    card["options"] = hybrid_options(pd.read_csv(source, keep_default_na=False))
     tmp = path.with_suffix(".tmp")
     tmp.write_text(json.dumps(card, indent=2), encoding="utf-8")
     tmp.replace(path)

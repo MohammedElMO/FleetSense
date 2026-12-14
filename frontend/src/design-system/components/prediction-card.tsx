@@ -11,12 +11,14 @@ export function PredictionCard({
   low,
   high,
   caption,
+  rangeLabel = "90% range",
 }: {
   title: string;
   value: number;
   low: number;
   high: number;
   caption?: string;
+  rangeLabel?: string;
 }) {
   const spread = high - low;
   const lowPct  = Math.round(((value - low)  / spread) * 100);
@@ -60,7 +62,7 @@ export function PredictionCard({
         </div>
         <div className="flex items-center justify-between text-[11px] tabular-nums text-[--fs-text-muted]">
           <span>{formatMAD(low)}</span>
-          <span className="text-[--fs-text-secondary] font-medium">90% range</span>
+          <span className="text-[--fs-text-secondary] font-medium">{rangeLabel}</span>
           <span>{formatMAD(high)}</span>
         </div>
       </div>

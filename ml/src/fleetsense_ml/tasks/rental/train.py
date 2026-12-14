@@ -18,7 +18,7 @@ from fleetsense_ml.core.metrics import mae, regression_metrics
 from fleetsense_ml.core.splits import train_cal_test_split
 from fleetsense_ml.core.stats import friedman_test
 from fleetsense_ml.tasks.rental.features import CATEGORIES, features
-from fleetsense_ml.tasks.rental.options import build_options
+from fleetsense_ml.tasks.rental.options import hybrid_options
 from fleetsense_ml.tasks.rental.submodels import REGISTRY
 
 TASK = "rental"
@@ -40,10 +40,11 @@ def estimator(name: str, params: dict, seed: int):
 
 def main() -> None:
     folder = paths.task_dir(TASK)
-    config = yaml.safe_load((folder / "config.yaml").read_text())
+    config = yaml.safe_load((folder / "config.yaml").read_text(encoding="utf-8"))
     seed = load_global().seed
     source = paths.processed_dir(TASK) / "turo_mad.csv"
     data = pd.read_csv(source, keep_default_na=False)
+    options = hybrid_options(data)
     if not data.listing_id.is_unique or not data[TARGET].gt(0).all():
         raise ValueError("Expected unique listings and positive prices")
     train, cal, test = train_cal_test_split(data, **config["split"], seed=seed)
@@ -79,7 +80,8 @@ def main() -> None:
         "year_range": [int(data.year.min()), int(data.year.max())],
     }
     card = {
-        "source": "Turo US listings converted to MAD, not Moroccan rates",
+        "source": "Turo vehicle factors applied to TipCar city medians. Metrics cover US listings only.",
+        "reference_mad": float(np.median(champion.predict(x))),
         "fx_date": str(data.fx_date.iloc[0]),
         "mad_per_usd": float(data.mad_per_usd.iloc[0]),
         "currency": "MAD",
@@ -95,7 +97,7 @@ def main() -> None:
     }
     comparison = {"champion": winner, "submodels": results, "friedman": friedman_test(scores)}
     artifacts.save_run_metadata(TASK, run, comparison, {"seed": seed, "config": config, **card})
-    artifacts.promote(TASK, run, winner, {**card, "options": build_options(data)})
+    artifacts.promote(TASK, run, winner, {**card, "options": options})
     restored, _ = artifacts.load_champion(TASK)
     np.testing.assert_allclose(restored.predict(features(test)), estimates)
     print(json.dumps({"winner": winner, "run": run, "metrics": card["metrics"]}))

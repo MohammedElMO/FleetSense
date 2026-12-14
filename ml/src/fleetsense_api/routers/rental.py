@@ -33,5 +33,5 @@ def card(request: Request) -> RentalCard:
 def predict(request: Request, car: RentalRequest) -> RentalEstimate:
     model = predictor(request)
     if not model.supports(car):
-        raise ApiError(422, "unsupported_selection", "Select a listed vehicle and US location.")
+        raise ApiError(422, "unsupported_selection", "Check the vehicle, Moroccan city and reference city.")
     return model.predict(car)

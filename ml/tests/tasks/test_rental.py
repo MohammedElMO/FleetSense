@@ -27,11 +27,11 @@ def vehicles():
 
 def test_features_exclude_price_and_identifiers():
     x = features(vehicles())
-    assert set(x) == {"make", "model", "year", "category", "automatic", "city", "state"}
-    assert x.city.iloc[0] == "ia/iowa falls"
+    assert set(x) == {"make", "model", "year", "category", "automatic"}
+    pd.testing.assert_frame_equal(x, features(vehicles().drop(columns=["city", "state"])))
     assert x.model.iloc[1] == "honda/civic"
     with pytest.raises(ValueError):
-        features(vehicles().assign(city=None))
+        features(vehicles().assign(make=None))
 
 
 def test_catboost_roundtrip(tmp_path):

@@ -49,17 +49,19 @@ function variant(v: Vehicle) {
 }
 
 function Simulator({ options }: { options: Options }) {
-  const { vehicles, cities } = options;
+  const { vehicles, cities, benchmarks } = options;
   const [car, setCar] = useState(() => vehicles.find(v =>
     v.make === "Toyota" && v.model === "Corolla" && v.year === 2017 && v.automatic) ?? vehicles[0]);
-  const states = Object.keys(cities);
-  const [state, setState] = useState(cities.CA ? "CA" : states[0]);
-  const [city, setCity] = useState(() => cities[state].includes("Los Angeles") ? "Los Angeles" : cities[state][0]);
+  const [city, setCity] = useState(cities[0]);
+  const [reference, setReference] = useState("");
+  const local = benchmarks[city];
+  const market = local ?? benchmarks[reference];
   const [occupancy, setOccupancy] = useState(70);
   const models = vehicles.filter(v => v.make === car.make);
   const variants = models.filter(v => v.model === car.model);
-  const body = { ...car, state, city };
+  const body = { ...car, city, reference_city: local ? null : reference };
   const estimate = useQuery({
+    enabled: Boolean(market),
     queryKey: ["rental-price", body],
     queryFn: () => unwrap<Estimate>(api.POST("/api/ai/rental-price/predict", { body })),
     staleTime: Infinity,
@@ -68,7 +70,7 @@ function Simulator({ options }: { options: Options }) {
 
   return (
     <div className="grid items-start gap-5 lg:grid-cols-[minmax(300px,390px)_minmax(0,1fr)]">
-      <ModelCard title="Vehicle & US market">
+      <ModelCard title="Vehicle & Moroccan market">
         <div className="space-y-4">
           <Choice label="Make" choices={Array.from(new Set(vehicles.map(v => v.make)))} value={car.make}
             change={make => setCar(vehicles.find(v => v.make === make)!)} />
@@ -76,21 +78,33 @@ function Simulator({ options }: { options: Options }) {
             change={model => setCar(models.find(v => v.model === model)!)} />
           <Choice label="Year, class & transmission" choices={variants.map(variant)} value={variant(car)}
             change={value => setCar(variants.find(v => variant(v) === value)!)} />
-          <div className="grid grid-cols-[90px_minmax(0,1fr)] gap-3">
-            <Choice label="State" value={state} choices={states}
-              change={next => { setState(next); setCity(cities[next][0]); }} />
-            <Choice label="City" value={city} choices={cities[state]} change={setCity} />
-          </div>
+          <Choice label="Moroccan city" value={city} choices={cities}
+            change={next => { setCity(next); setReference(""); }} />
+          {!local && <div className="space-y-2">
+            <p className="text-sm">No TipCar median for {city}. Choose another city as a comparison.</p>
+            <Choice label="Reference city" value={reference || "Choose a city"}
+              choices={["Choose a city", ...Object.keys(benchmarks)]}
+              change={value => setReference(benchmarks[value] ? value : "")} />
+          </div>}
+          {market && <div className="space-y-1 rounded-lg bg-[var(--fs-accent-soft)] p-3 text-sm">
+            <strong>{local ? city : reference} median · {formatMAD(market.median_daily_mad)}/day</strong>
+            <p>{market.vehicles} vehicles from {market.agencies} agencies</p>
+            {market.agencies < 3 && <p className="font-medium">Small sample. This median may be unrepresentative.</p>}
+            <a className="underline" href="https://tipcar.ma/presse">Source · TipCar · {market.date}</a>
+          </div>}
           <p className="text-xs leading-relaxed text-[--fs-text-muted]">
             Available configurations come from historical listings. Changing your selection updates the estimate automatically.
           </p>
         </div>
       </ModelCard>
       <div className="min-w-0 space-y-4">
-        {estimate.isPending ? <LoadingState rows={4} /> : estimate.isError ?
+        {!market ? <EmptyState title="Choose a reference city" hint="A comparison uses the selected city's prices. It cannot measure the local market." /> :
+          estimate.isPending ? <LoadingState rows={4} /> : estimate.isError ?
           <ErrorState message={estimate.error.message} onRetry={() => estimate.refetch()} /> :
-          <PredictionCard title="Estimated daily rate" {...estimate.data}
-            caption={[car.year, car.make, car.model, "·", city, state].join(" ")} />}
+          <PredictionCard title={local ? city + " · daily estimate" : city + " · using " + reference + " prices"}
+            {...estimate.data} rangeLabel="Illustrative range"
+            caption={[car.year, car.make, car.model, "·", formatNumber(estimate.data.vehicle_factor, 3),
+              "×", estimate.data.reference_city, "median"].join(" ")} />}
         <ModelCard title="Revenue simulator">
           <label className="block text-sm font-medium">
             <span className="flex justify-between">Assumed occupancy
@@ -100,7 +114,7 @@ function Simulator({ options }: { options: Options }) {
               value={occupancy} onChange={e => setOccupancy(Number(e.target.value))} />
           </label>
           <div className="mb-4 flex justify-between text-xs text-[--fs-text-muted]"><span>Empty</span><span>Fully booked</span></div>
-          {estimate.data && <Forecast estimate={estimate.data} occupancy={occupancy} />}
+          {market && estimate.data && <Forecast estimate={estimate.data} occupancy={occupancy} />}
           <p className="mt-4 text-xs leading-relaxed text-[--fs-text-secondary]">
             Gross revenue before fees, insurance and operating costs. Ranges scale the daily price at fixed occupancy. Demand is not predicted.
           </p>
@@ -112,7 +126,7 @@ function Simulator({ options }: { options: Options }) {
 
 function Performance({ card }: { card: Card }) {
   return <div className="grid gap-4 lg:grid-cols-2">
-    <ModelCard title="Held-out results">
+    <ModelCard title="US test results before localization">
       <FactList facts={[
         { label: "Mean absolute error per day", value: formatMAD(card.metrics.mae) },
         { label: "Mean absolute percentage error", value: formatPercent(card.metrics.mape) },
@@ -122,12 +136,13 @@ function Performance({ card }: { card: Card }) {
         { label: "Median range width", value: formatMAD(card.median_interval_width) },
       ]} />
     </ModelCard>
-    <ModelCard title="Training data">
+    <ModelCard title="Turo training data">
       <FactList facts={[
         { label: "Model", value: card.submodel },
         ...card.split_sizes.map((count, i) => ({
           label: ["Training", "Calibration", "Test"][i], value: formatNumber(count),
         })),
+        { label: "Median training prediction", value: formatMAD(card.reference_mad) },
         { label: "USD to MAD", value: formatNumber(card.mad_per_usd, 4) },
         { label: "Conversion date", value: card.fx_date },
       ]} />
@@ -147,19 +162,21 @@ export default function RentalPage() {
     queryFn: () => unwrap<Card>(api.GET("/api/ai/rental-price/model-card")),
   });
   return <FeaturePage title="Rental Price Estimator" badges={["active", "ml"]}
-    description="Explore historical US Turo listings converted to MAD. These estimates have not been validated for Moroccan rentals."
+    description="Experimental daily rates based on Moroccan city medians and historical Turo vehicle prices. Accuracy in Morocco is unverified."
     modelVersion={card.data && card.data.submodel + " / " + card.data.run_id.slice(0, 8)}
     tryIt={options.isPending ? <LoadingState rows={5} /> : options.isError ?
       <ErrorState message={options.error.message} onRetry={() => options.refetch()} /> :
-      options.data.vehicles.length && Object.keys(options.data.cities).length ?
+      options.data.vehicles.length && options.data.cities.length ?
         <Simulator options={options.data} /> :
         <EmptyState title="No rental options" hint="Check the deployed rental model card." />}
     modelCard={card.isPending ? <LoadingState rows={4} /> : card.isError ?
       <ErrorState message={card.error.message} onRetry={() => card.refetch()} /> :
       <Performance card={card.data} />}
     about={<div className="max-w-2xl space-y-4 text-sm leading-relaxed">
-      <p>The estimator uses vehicle configuration and US location from historical Turo listings, with vehicle model years up to 2019. Prices are advertised daily amounts. Currency conversion does not adjust for inflation or local market differences.</p>
-      <p>The shaded range targets 90% coverage on similar US listings. A city and vehicle may be individually represented without that specific pairing appearing in training.</p>
+      <p>The model learns from US Turo vehicles through model year 2019 using make, model, year, class and transmission. It excludes US geography. The vehicle factor divides the predicted rate by the median training prediction.</p>
+      <p>We multiply the vehicle factor by the selected TipCar city median. The median reflects advertised rates and the mix of vehicles in the sample. Where a median is missing, you can simulate another city’s prices explicitly.</p>
+      <p>The range scales US prediction bounds by the same ratio. It excludes uncertainty in the city median. The coverage metrics apply only to US data.</p>
+      <p><a className="underline" href="https://tipcar.ma/presse">TipCar Morocco · City benchmarks</a></p>
       <p>Weekly and monthly totals multiply the daily rate by 7 or 30 days and your occupancy assumption. Fractional days represent average use over many periods. No duration discounts or seasonal changes are included.</p>
       <a className="underline" href="https://www.kaggle.com/datasets/theriley106/turo-rental-car-pricing-info">Turo Rental Car Pricing Info · theriley106</a>
     </div>}

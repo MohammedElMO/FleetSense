@@ -36,6 +36,22 @@ pricing file. Only the pinned mirror is included. No additional public Moroccan
 vehicle-level dataset with verified licensing was identified in this search.
 
 ## 3. Models
+### Hybrid experiment
+Remove state and city from vehicle training. Divide each predicted daily rate
+by the median model prediction on the training partition. Multiply the ratio
+by a Moroccan city median from the dated TipCar snapshot. Transfer of these
+relative prices to Morocco remains an unvalidated assumption.
+
+Run `20261214T170653Z-nogit` used the original split and five matched folds.
+CV MAE in MAD per day was 378.93 for CatBoost, 383.85 for ridge, 391.77 for
+LightGBM, 392.38 for random forest and 594.81 for the median baseline
+(Friedman p ≈ 0.00077). CatBoost won. Its training prediction median was
+671.411 MAD. Its US test MAE was 355.62 MAD, MAPE 32.95%, RMSE 763.13 MAD
+and R² 0.520. The US interval covered 90.17% of US test observations.
+Scaling its bounds gives an illustrative range only. It excludes benchmark
+uncertainty, cross-market differences and local vehicle mix effects.
+
+### Original US experiment
 Run `make turo-mad` then `make train-rental`. Run `20261214T163858Z-nogit`
 used 21,548 training listings, 4,618 calibration listings and 4,618 test listings.
 All five models used fixed parameters, seed 42, the same five shuffled training
@@ -55,7 +71,7 @@ Errors in MAD per day. LightGBM had slightly lower RMSE. Split-conformal
 These random listing splits do not measure future, unseen-market or Moroccan accuracy.
 The reloaded champion reproduced test predictions.
 
-## 4. What the model learned
+## 4. What the original US model learned
 Across 56 makes and 816 make/model pairs the middle half of rates ran from
 398.09 to 1,122.83 MAD per day. The 99th percentile reached 6,512.39 MAD.
 Keep expensive listings to preserve the tail. Combine make with model and
@@ -72,17 +88,20 @@ exclude daily_usd, listing_id, mad_per_usd and fx_date from predictors.
 This is a single-date conversion of US prices without inflation or market adjustment.
 
 The model and card live in `ml/artifacts/rental/champion/`. Training embeds
-vehicle and location choices. For an older champion, run `make rental-options`
-before starting the API. It checks the input checksum against the card.
+vehicle choices and TipCar medians. Run `make train-rental` to replace a US-only
+champion. For an existing hybrid champion, `make rental-options` refreshes choices
+from the cached press snapshot after checking the Turo checksum. Restart the API.
 
 Open `/lab/rental-price`. The Next.js proxy forwards GET requests for
 `/api/ai/rental-price/options` and `/api/ai/rental-price/model-card` and POST
 requests to `/api/ai/rental-price/predict`. The API checks observed vehicle
-configurations and state/city combinations separately. The selected vehicle may
-not have been observed in the selected city. Unsupported selections return
+configurations and Moroccan city names. Send `city` alone for a measured city.
+For cities without medians, also send an explicit `reference_city` with an
+observed median. This estimates prices in the reference market. The interface
+flags samples with fewer than three agencies. Unsupported selections return
 422. Missing champions return 503.
 
-The UI defaults to a 2017 Toyota Corolla in Los Angeles and 70% illustrative
+The UI defaults to a 2017 Toyota Corolla in Casablanca and 70% illustrative
 occupancy. Gross revenue scales each daily estimate and range endpoint by
 occupancy times 7 or 30 days. This excludes costs, discounts and demand risk.
 

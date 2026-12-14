@@ -153,6 +153,17 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** CityBenchmark */
+        CityBenchmark: {
+            /** Date */
+            date: string;
+            /** Vehicles */
+            vehicles: number;
+            /** Agencies */
+            agencies: number;
+            /** Median Daily Mad */
+            median_daily_mad: number;
+        };
         /** CurvePoint */
         CurvePoint: {
             /**
@@ -269,6 +280,8 @@ export interface components {
         };
         /** RentalCard */
         RentalCard: {
+            /** Reference Mad */
+            reference_mad: number;
             /** Run Id */
             run_id: string;
             /** Submodel */
@@ -294,6 +307,13 @@ export interface components {
         };
         /** RentalEstimate */
         RentalEstimate: {
+            /** City */
+            city: string;
+            /** Reference City */
+            reference_city: string;
+            benchmark: components["schemas"]["CityBenchmark"];
+            /** Vehicle Factor */
+            vehicle_factor: number;
             /** Value */
             value: number;
             /** Low */
@@ -312,8 +332,10 @@ export interface components {
             /** Vehicles */
             vehicles: components["schemas"]["RentalVehicle"][];
             /** Cities */
-            cities: {
-                [key: string]: string[];
+            cities: string[];
+            /** Benchmarks */
+            benchmarks: {
+                [key: string]: components["schemas"]["CityBenchmark"];
             };
         };
         /** RentalRequest */
@@ -328,10 +350,10 @@ export interface components {
             category: string;
             /** Automatic */
             automatic: boolean;
-            /** State */
-            state: string;
             /** City */
             city: string;
+            /** Reference City */
+            reference_city?: string | null;
         };
         /** RentalVehicle */
         RentalVehicle: {

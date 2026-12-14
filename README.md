@@ -48,5 +48,7 @@ package manager lockfiles).
 | 4-9 | Demand, Profitability, Risk, Optimizer, Market Pulse, Monitor | planned (see `frontend/src/lab/registry.ts`) |
 
 For the [rental experiment](docs/reports/feature-3-rental.md), run `make turo-mad`
-and `make train-rental` before starting the API. The model estimates historical US
-Turo quotes converted to MAD. Local Moroccan validation is still needed.
+and `make train-rental` before starting the API. Retrain older rental champions.
+Training reads the TipCar press snapshot (downloaded if missing) and embeds
+Moroccan city medians. The estimator applies Turo vehicle factors to these
+benchmarks. Moroccan prediction accuracy remains unverified.

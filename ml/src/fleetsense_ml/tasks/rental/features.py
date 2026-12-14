@@ -1,6 +1,6 @@
 import pandas as pd
 
-CATEGORIES = ["make", "model", "category", "automatic", "city", "state"]
+CATEGORIES = ["make", "model", "category", "automatic"]
 
 
 def features(data: pd.DataFrame) -> pd.DataFrame:
@@ -10,5 +10,4 @@ def features(data: pd.DataFrame) -> pd.DataFrame:
     for col in CATEGORIES:
         x[col] = x[col].astype(str).str.strip().str.casefold()
     x["model"] = x.make + "/" + x.model
-    x["city"] = x.state + "/" + x.city
     return x
