@@ -166,6 +166,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/ai/demand/hourly": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Hourly
+         * @description Replay held-out predictions from the promoted run without loading training dependencies.
+         */
+        get: operations["hourly_api_ai_demand_hourly_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -260,6 +280,63 @@ export interface components {
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /** HourlyPoint */
+        HourlyPoint: {
+            /**
+             * Hour
+             * Format: date-time
+             */
+            hour: string;
+            /** Actual */
+            actual: number;
+            /** Forecasts */
+            forecasts: {
+                [key: string]: components["schemas"]["HourlyPrediction"];
+            };
+        };
+        /** HourlyPrediction */
+        HourlyPrediction: {
+            /** Value */
+            value: number;
+            /** Low */
+            low: number;
+            /** High */
+            high: number;
+        };
+        /** HourlyReport */
+        HourlyReport: {
+            /** Run Id */
+            run_id: string;
+            /** Champion */
+            champion: string;
+            /** Source */
+            source: string;
+            /** Timezone */
+            timezone: string;
+            /** Coverage Target */
+            coverage_target: number;
+            /** Split Hours */
+            split_hours: number[];
+            /** Trips */
+            trips: number;
+            /** Scores */
+            scores: {
+                [key: string]: components["schemas"]["HourlyScore"];
+            };
+            /** Points */
+            points: components["schemas"]["HourlyPoint"][];
+        };
+        /** HourlyScore */
+        HourlyScore: {
+            /** Cv Mae */
+            cv_mae: number;
+            /** Mae */
+            mae: number;
+            /** Rmse */
+            rmse: number;
+            /** Coverage */
+            coverage: number;
         };
         /**
          * ModelCardResponse
@@ -823,6 +900,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DemandReport"];
+                };
+            };
+        };
+    };
+    hourly_api_ai_demand_hourly_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HourlyReport"];
                 };
             };
         };

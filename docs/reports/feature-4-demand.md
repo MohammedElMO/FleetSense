@@ -48,4 +48,7 @@ Only UK air links are measured. Traffic counts include return trips and resident
 They cannot establish bookings, occupancy, citywide tourism or vehicle demand.
 
 ## 7. Next
+The [Turin hourly experiment](feature-4-turin.md) is available in the Hourly
+Demand Lab on this page. Its output is excluded from the Moroccan index.
+
 Validate against agency bookings and available vehicle-days by city and segment.

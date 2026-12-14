@@ -7,6 +7,7 @@ import { Area, CartesianGrid, ComposedChart, Line, ReferenceLine, XAxis, YAxis }
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
 import { Callout, EmptyState, ErrorState, FeaturePage, KpiCard, LoadingState, ModelCard } from "@/design-system";
 import { formatNumber, formatPercent } from "@/design-system/format";
+import { HourlyCard, HourlyLab, type HourlyReport } from "@/features/demand/hourly-lab";
 import { api, unwrap } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
 
@@ -115,15 +116,51 @@ function Backtest({ report }: { report: Report }) {
 }
 
 export default function DemandPage() {
+  const [hourly, setHourly] = useState(false);
   const query = useQuery({
+    enabled: !hourly,
     queryKey: ["demand", "forecast"],
     queryFn: () => unwrap<Report>(api.GET("/api/ai/demand/forecast")),
   });
+  const experiment = useQuery({
+    enabled: hourly,
+    queryKey: ["demand", "turin"],
+    queryFn: () => unwrap<HourlyReport>(api.GET("/api/ai/demand/hourly")),
+    retry: false,
+  });
+  const switcher = (
+    <div role="group" aria-label="Demand view" className="mb-5 flex w-fit rounded-xl border border-[--fs-border] bg-[var(--fs-surface)] p-1">
+      {["Moroccan Seasonal Demand", "Hourly Demand Lab"].map((text, i) => (
+        <button key={text} aria-pressed={hourly === (i === 1)} onClick={() => setHourly(i === 1)}
+          className="rounded-lg px-3 py-2 text-sm font-medium aria-pressed:bg-[var(--fs-primary)] aria-pressed:text-white">
+          {text}
+        </button>
+      ))}
+    </div>
+  );
+  if (hourly) {
+    const result = experiment.data;
+    const fallback = experiment.isError ?
+      <ErrorState message={experiment.error.message} onRetry={() => experiment.refetch()} /> :
+      experiment.isPending ? <LoadingState rows={5} /> :
+      <EmptyState title="No hourly results" hint="Run make train-turin to prepare the experiment." />;
+    return <FeaturePage key="turin" title="Demand Forecaster" badges={["active", "ml"]}
+      description="Replay historical car-sharing predictions for Turin, Italy. This experiment is separate from the Moroccan travel index."
+      switcher={switcher}
+      tryIt={result?.points.length ? <HourlyLab report={result} /> : fallback}
+      modelCard={result?.points.length ? <HourlyCard report={result} /> : fallback}
+      about={<div className="max-w-2xl space-y-4 text-sm leading-relaxed">
+        <p>Choose a test day and forecast method, then move the slider to inspect each hour. Times follow Turin local time. The clocks went back on 29 October 2017, so that day includes two distinct 02:00 hours.</p>
+        <p>Each model estimates the next hour of trip starts from the calendar and recent counts. The weekly baseline repeats the same local hour seven days earlier. The displayed values come from a saved test run.</p>
+        <p>The sample covers less than two months of Italian car sharing. It cannot establish annual rental patterns or Moroccan fleet occupancy. The ranges fell short of their 90% coverage target.</p>
+        <a className="underline" href="https://doi.org/10.17632/drtn5499j2.1">Turin car-sharing trips · Mendeley Data · CC BY 4.0</a>
+      </div>} />;
+  }
   const report = query.data;
   const status = query.isPending ? <LoadingState rows={5} /> : query.isError ?
     <ErrorState message={query.error.message} onRetry={() => query.refetch()} /> :
     <EmptyState title="No complete series" hint="Refresh the monthly airport reports." />;
-  return <FeaturePage title="Demand Forecaster" badges={["active", "stats"]}
+  return <FeaturePage key="morocco" switcher={switcher} title="Demand Forecaster" badges={["active", "stats"]}
     description="A seasonal travel index for UK air routes to Morocco. It measures passenger patterns only. Rental bookings and occupancy remain unknown."
     tryIt={report?.cities.length ? <Calendar report={report} /> : status}
     modelCard={report?.cities.length ? <Backtest report={report} /> : status}

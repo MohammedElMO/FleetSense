@@ -102,7 +102,7 @@ export const labFeatures: LabFeature[] = [
     status:      "ready",
     group:       "market",
     route:       "/lab/demand",
-    description: "Compare monthly travel patterns on UK air routes to Moroccan cities.",
+    description: "Compare Moroccan travel seasons or explore hourly car-sharing forecasts in Turin.",
   },
   {
     id:          "market-pulse",

@@ -34,3 +34,34 @@ def test_demand_api(tmp_path, monkeypatch):
         report = dict(run_id="fixture", first="2022-10", last="2026-09", year=2027, cities=[])
         path.write_text(json.dumps(report), encoding="utf-8")
         assert client.get(endpoint).json() == report
+
+
+def test_hourly_replay(tmp_path, monkeypatch):
+    monkeypatch.setenv("ARTIFACTS_DIR", str(tmp_path))
+    endpoint = "/api/ai/demand/hourly"
+    champion = tmp_path / "turin" / "champion"
+    run = tmp_path / "turin" / "runs" / "test"
+    champion.mkdir(parents=True)
+    run.mkdir(parents=True)
+    with TestClient(create_app()) as client:
+        assert client.get(endpoint).status_code == 503
+        card = dict(
+            run_id="test",
+            submodel="sample",
+            source="fixture",
+            complete_day_trips=6,
+            config=dict(timezone="Europe/Rome", coverage=0.9),
+            split_hours=[5, 2, 2],
+        )
+        (champion / "model_card.json").write_text(json.dumps(card))
+        comparison = dict(champion="sample", submodels=dict(sample=dict(cv_mae=1, mae=1, rmse=1, coverage=1)))
+        (run / "comparison.json").write_text(json.dumps(comparison))
+        path = run / "predictions.csv"
+        rows = "hour,actual,sample,sample_low,sample_high\n2017-10-29 02:00:00+02:00,2,3,1,5\n"
+        path.write_text(rows)
+        assert client.get(endpoint).status_code == 503
+        path.write_text(rows + "2017-10-29 02:00:00+01:00,4,3,1,5\n")
+        result = client.get(endpoint).json()
+        assert result["points"][0]["hour"] != result["points"][1]["hour"]
+        assert result["points"][1]["forecasts"]["sample"]["value"] == 3
+        assert client.get("/api/ai/demand/forecast").status_code == 503

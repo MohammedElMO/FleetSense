@@ -11,6 +11,7 @@ export function FeaturePage({
   description,
   badges,
   modelVersion,
+  switcher,
   tryIt,
   modelCard,
   about,
@@ -19,6 +20,7 @@ export function FeaturePage({
   description: string;
   badges: StatusBadgeVariant[];
   modelVersion?: string;
+  switcher?: ReactNode;
   tryIt: ReactNode;
   modelCard: ReactNode;
   about: ReactNode;
@@ -56,6 +58,7 @@ export function FeaturePage({
         ) : null}
       </div>
 
+      {switcher}
       {/* Tabs */}
       <Tabs defaultValue="try">
         <TabsList

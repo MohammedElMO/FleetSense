@@ -1,0 +1,5 @@
+n_estimators: 200
+learning_rate: 0.04
+num_leaves: 12
+verbosity: -1
+n_jobs: 2

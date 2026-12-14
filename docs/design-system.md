@@ -67,6 +67,9 @@ Import everything from `@/design-system`. shadcn primitives live in
 - **`AppShell`** — fixed sidebar + main canvas. Sidebar built from `lab/registry.ts`.
   Feature icons are per-kind (not all the same icon). Active nav = pale blue pill.
 - **`FeaturePage`** — breadcrumb + 28px Manrope title + tab strip (underline active state).
+  The optional `switcher` slot above the tabs switches between independent
+  datasets on the same screen. Demand uses it for Morocco and Turin. Each
+  view has its own Try it, Model card and About content.
   Every AI feature uses exactly this.
 - **`Section`** — titled content block with 17px Manrope heading + muted description.
 - **`Callout`** — info / warning / destructive inline note. Border-left accent, icon, title.

@@ -1,4 +1,10 @@
 datasets:
+  turin:
+    name: Turin free-floating car-sharing trips
+    page: https://doi.org/10.17632/drtn5499j2.1
+    licence: CC BY 4.0
+    url: https://data.mendeley.com/public-api/zip/drtn5499j2/download/1
+    csv_sha256: deef428d5ee379f4110a751f7b574f7769ca98bb770f560ffbdf61f55c9eb942
   uk_caa:
     name: UK CAA Table 12.1 international passenger traffic by route
     page: https://www.caa.co.uk/data-and-analysis/uk-aviation-market/airports/uk-airport-data/

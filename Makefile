@@ -2,6 +2,7 @@
 # Everything Python runs through uv; everything also runs in Docker.
 
 UV        ?= uv
+.PHONY: train-turin
 SUBMODELS ?=
 TRIALS    ?=
 RUN       ?=
@@ -17,6 +18,9 @@ setup:            ## Install everything (uv sync + frontend install)
 	cd frontend && pnpm install
 
 .PHONY: rental-data turo-mad train-rental rental-options demand-data demand
+train-turin:      ## Isolated hourly car-sharing study, CPU-only XGBoost
+	$(UV) run --directory ml --with xgboost-cpu==3.0.4 python -m fleetsense_ml.tasks.turin.train
+
 demand-data:      ## Cache public CAA route tables
 	$(UV) run --directory ml python -m fleetsense_ml.tasks.demand.download
 

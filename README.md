@@ -45,12 +45,17 @@ package manager lockfiles).
 | 1 | Resale Value Predictor | **ready** — `/lab/resale` |
 | 2 | Depreciation Explorer | **ready** — `/lab/depreciation` |
 | 3 | Rental Price Estimator | **experimental** — `/lab/rental-price` |
-| 4 | Demand Forecaster | **travel index** — `/lab/demand` |
+| 4 | Demand Forecaster | **Moroccan travel index and Turin hourly backtest** — `/lab/demand` |
 | 5-9 | Profitability, Risk, Optimizer, Market Pulse, Monitor | planned (see `frontend/src/lab/registry.ts`) |
 
 Run `make demand` to download 48 UK Civil Aviation Authority tables and prepare
 the [Moroccan airport seasonality index](docs/reports/feature-4-demand.md).
 This feature does not estimate rental occupancy.
+
+Run `make train-turin` for the [hourly car-sharing experiment](docs/reports/feature-4-turin.md).
+Open `/lab/demand` and select **Hourly Demand Lab** to replay the held-out
+predictions. Keep the matching run directory alongside the Turin champion.
+Use **Moroccan Seasonal Demand** to return to the separate travel calendar.
 
 For the [rental experiment](docs/reports/feature-3-rental.md), run `make turo-mad`
 and `make train-rental` before starting the API. Retrain older rental champions.
