@@ -81,6 +81,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/ai/rental-price/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Options */
+        get: operations["options_api_ai_rental_price_options_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ai/rental-price/model-card": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Card */
+        get: operations["card_api_ai_rental_price_model_card_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ai/rental-price/predict": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Predict */
+        post: operations["predict_api_ai_rental_price_predict_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -126,6 +177,85 @@ export interface components {
          */
         ModelCardResponse: {
             [key: string]: unknown;
+        };
+        /** RentalCard */
+        RentalCard: {
+            /** Run Id */
+            run_id: string;
+            /** Submodel */
+            submodel: string;
+            /** Source */
+            source: string;
+            /** Fx Date */
+            fx_date: string;
+            /** Mad Per Usd */
+            mad_per_usd: number;
+            /** Metrics */
+            metrics: {
+                [key: string]: number;
+            };
+            /** Coverage Target */
+            coverage_target: number;
+            /** Coverage Test */
+            coverage_test: number;
+            /** Median Interval Width */
+            median_interval_width: number;
+            /** Split Sizes */
+            split_sizes: number[];
+        };
+        /** RentalEstimate */
+        RentalEstimate: {
+            /** Value */
+            value: number;
+            /** Low */
+            low: number;
+            /** High */
+            high: number;
+            /** Currency */
+            currency: string;
+            /** Model Version */
+            model_version: string;
+            /** Source */
+            source: string;
+        };
+        /** RentalOptions */
+        RentalOptions: {
+            /** Vehicles */
+            vehicles: components["schemas"]["RentalVehicle"][];
+            /** Cities */
+            cities: {
+                [key: string]: string[];
+            };
+        };
+        /** RentalRequest */
+        RentalRequest: {
+            /** Make */
+            make: string;
+            /** Model */
+            model: string;
+            /** Year */
+            year: number;
+            /** Category */
+            category: string;
+            /** Automatic */
+            automatic: boolean;
+            /** State */
+            state: string;
+            /** City */
+            city: string;
+        };
+        /** RentalVehicle */
+        RentalVehicle: {
+            /** Make */
+            make: string;
+            /** Model */
+            model: string;
+            /** Year */
+            year: number;
+            /** Category */
+            category: string;
+            /** Automatic */
+            automatic: boolean;
         };
         /**
          * ResaleOptions
@@ -369,6 +499,79 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ResaleResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    options_api_ai_rental_price_options_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RentalOptions"];
+                };
+            };
+        };
+    };
+    card_api_ai_rental_price_model_card_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RentalCard"];
+                };
+            };
+        };
+    };
+    predict_api_ai_rental_price_predict_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RentalRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RentalEstimate"];
                 };
             };
             /** @description Validation Error */

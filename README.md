@@ -43,4 +43,10 @@ package manager lockfiles).
 | # | Feature | Status |
 |---|---|---|
 | 1 | Resale Value Predictor | **ready** — `/lab/resale` |
-| 2-9 | Depreciation, Rental Price, Demand, Profitability, Risk, Optimizer, Market Pulse, Monitor | planned (see `frontend/src/lab/registry.ts`) |
+| 2 | Depreciation Explorer | separate feature branch |
+| 3 | Rental Price Estimator | **experimental** — `/lab/rental-price` |
+| 4-9 | Demand, Profitability, Risk, Optimizer, Market Pulse, Monitor | planned (see `frontend/src/lab/registry.ts`) |
+
+For the [rental experiment](docs/reports/feature-3-rental.md), run `make turo-mad`
+and `make train-rental` before starting the API. The model estimates historical US
+Turo quotes converted to MAD. Local Moroccan validation is still needed.
