@@ -2,14 +2,14 @@ BismiAllah
 
 # FleetSense
 
-## Six-feature demo
+## Seven-feature demo
 
-**[How to run FleetSense](RUN.md)** covers installation, startup, testing all six features and troubleshooting.
+**[How to run FleetSense](RUN.md)** covers installation, startup, testing all seven features and troubleshooting.
 
 With Docker Compose 2.24 or newer, run `docker compose up -d --build` from
 this checkout. Open [FleetSense](http://localhost:3000/lab). No dataset
 imports, training, credentials or local .env file are required for the demo.
-The [release notes](release/README.md) list the six features, bundled data,
+The [release notes](release/README.md) list the seven features, bundled data,
 training results, source licenses and instructions for rebuilding locally.
 The older development notes below describe individual services.
 
@@ -18,7 +18,11 @@ maximize profit?** FleetSense answers it as a chain of AI features, each with
 its own endpoint and its own Model Lab screen. Read `AGENTS.md` first — it is
 the map of the repository.
 
-## Quick start
+## Optional local development
+
+For frontend and Python development without Docker or Spring, set
+`API_BASE_URL=http://localhost:8000` in `frontend/.env.local` after copying
+the examples. For the complete team stack use [RUN.md](RUN.md).
 
 ```bash
 cp .env.example .env && cp frontend/.env.example frontend/.env.local
@@ -28,7 +32,8 @@ make api            # FastAPI on :8000
 make front          # Next.js on :3000  ->  open http://localhost:3000/lab/resale
 ```
 
-Or everything in Docker: `make up` (API :8000 + front end :3000).
+For the full stack use `docker compose up -d --build --wait`. The browser reaches
+Spring Boot through Next.js. See [PostgreSQL and deployment](backend/README.md).
 
 | Command | Does |
 |---|---|
@@ -46,8 +51,8 @@ package manager lockfiles).
 ## Repository layout
 
 `ml/` training + AI API · `frontend/` Next.js Model Lab · `data/` datasets
-(git-ignored) · `bigdata/` Spark/Kafka (placeholder) · `backend/` Spring Boot
-(placeholder) · `docs/` architecture, checklists, decisions, reports.
+and source catalog · `bigdata/` Spark/Kafka (placeholder) · `backend/` Spring Boot
+and PostgreSQL migrations · `docs/` architecture, checklists, decisions, reports.
 
 ## The features
 
@@ -57,7 +62,8 @@ package manager lockfiles).
 | 2 | Depreciation Explorer | **ready** — `/lab/depreciation` |
 | 3 | Rental Price Estimator | **experimental** — `/lab/rental-price` |
 | 4 | Demand Forecaster | **Moroccan travel index and Turin hourly backtest** — `/lab/demand` |
-| 5-9 | Profitability, Risk, Optimizer, Market Pulse, Monitor | planned (see `frontend/src/lab/registry.ts`) |
+| 5–7 | Profitability, Risk, Optimizer | ready |
+| 8–9 | Market Pulse, Monitor | planned |
 
 Run `make demand` to download 48 UK Civil Aviation Authority tables and prepare
 the [Moroccan airport seasonality index](docs/reports/feature-4-demand.md).

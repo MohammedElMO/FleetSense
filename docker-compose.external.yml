@@ -1,0 +1,14 @@
+# Docker Compose 2.24.4+. Use with the base file and a private environment file.
+services:
+  postgres:
+    profiles: ["bundled-db"]
+  backend:
+    depends_on: !override
+      ml-api:
+        condition: service_healthy
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      DB_URL: ${DB_URL:?Set DB_URL to the dedicated PostgreSQL JDBC URL}
+      DB_USER: ${DB_USER:?Set DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD}
