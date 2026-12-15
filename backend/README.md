@@ -64,4 +64,4 @@ docker compose exec -T postgres pg_dump -U postgres -d fleetsense -Fc -f /tmp/fl
 docker compose cp postgres:/tmp/fleetsense.dump ./fleetsense.dump
 ```
 
-Test restoration in an isolated database before moving production data. Use separate runtime and migration permissions in production. Restrict network access, add TLS and authentication and arrange off-host backups before accepting real customer data. The current release supplies the database structure and AI gateway. Sign-in and agency business APIs remain future work.
+Test restoration in an isolated database before moving production data. Use separate runtime and migration permissions in production. Restrict network access, enable TLS and secure cookies, replace Mailpit with a real SMTP provider, add rate limits and arrange off-host backups before accepting customer data. See [rental access](../docs/decisions/0007-rental-access.md).

@@ -2,13 +2,13 @@ BismiAllah
 
 # FleetSense
 
-## Seven-feature demo
+## Rental workspace and seven AI features
 
 **[How to run FleetSense](RUN.md)** covers installation, startup, testing all seven features and troubleshooting.
 
-With Docker Compose 2.24 or newer, run `docker compose up -d --build` from
-this checkout. Open [FleetSense](http://localhost:3000/lab). No dataset
-imports, training, credentials or local .env file are required for the demo.
+Configure the first administrator in [the setup guide](RUN.md) and run
+`docker compose up -d --build --wait` with Compose 2.24.4 or newer.
+Open [FleetSense](http://localhost:3000). The demo includes trained models.
 The [release notes](release/README.md) list the seven features, bundled data,
 training results, source licenses and instructions for rebuilding locally.
 The older development notes below describe individual services.

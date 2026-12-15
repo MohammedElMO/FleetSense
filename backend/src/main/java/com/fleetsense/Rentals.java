@@ -1,0 +1,228 @@
+package com.fleetsense;
+
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.*;
+import java.math.BigDecimal;
+import java.time.*;
+import java.time.temporal.ChronoUnit;
+import java.util.*;
+import org.springframework.dao.*;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
+import static org.springframework.http.HttpStatus.*;
+import com.fleetsense.Security.Account;
+
+@RestController
+@RequestMapping("/api")
+class Rentals {
+    final JdbcTemplate db;
+    Rentals(JdbcTemplate db) { this.db=db; }
+    static final ZoneId MA=ZoneId.of("Africa/Casablanca");
+
+    UUID scope(Account u,UUID agency) {
+        if(u.role().equals("ADMIN") && agency!=null) return agency;
+        if(u.role().equals("AGENCY")) return u.agency();
+        throw new ResponseStatusException(FORBIDDEN);
+    }
+    static void checkDates(LocalDate start,LocalDate end) {
+        if(start==null || end==null || start.isBefore(LocalDate.now(MA)) || !end.isAfter(start)
+            || end.isAfter(start.plusDays(365))) throw new ResponseStatusException(BAD_REQUEST);
+    }
+    static OffsetDateTime midnight(LocalDate date) { return date.atStartOfDay(MA).toOffsetDateTime(); }
+
+    @GetMapping("/vehicles")
+    List<Map<String,Object>> vehicles(@AuthenticationPrincipal Account u,
+            @RequestParam(required=false) LocalDate start,@RequestParam(required=false) LocalDate end) {
+        boolean customer=u.role().equals("CUSTOMER");
+        String sql="""
+            select v.id,v.agency_id,a.name agency,b.city,br.name brand,m.name model,v.model_year,
+            (select i.id from vehicle_images i where i.vehicle_id=v.id and i.position=0 and i.jpeg is not null) photo,
+            coalesce((select string_agg(i.position||':'||i.id,',' order by i.position)
+              from vehicle_images i where i.vehicle_id=v.id and i.jpeg is not null),'') photos,
+            (select name from vehicle_categories where id=v.category_id) category,v.seats,v.doors,
+            case when not v.active then 'Archived'
+              when exists(select from reservations r where r.vehicle_id=v.id and r.kind='MAINTENANCE'
+                and r.status in ('PENDING','CONFIRMED','ACTIVE') and now()>=starts_at and now()<ends_at) then 'Maintenance'
+              when exists(select from reservations r where r.vehicle_id=v.id and r.kind='RENTAL'
+                and r.status='ACTIVE') then 'Rented'
+              when exists(select from reservations r where r.vehicle_id=v.id and r.status in ('PENDING','CONFIRMED')
+                and now()>=starts_at and now()<ends_at) then 'Reserved'
+              else 'Available' end status,
+            v.mileage_km,v.gearbox,v.fuel,v.daily_rate_mad,v.active
+            """+(customer?"":",v.registration,v.purchase_mad,v.purchase_date::text purchase_date")+"""
+             from vehicles v join vehicle_models m on m.id=v.model_id join vehicle_brands br on br.id=m.brand_id
+             join branches b on b.id=v.branch_id join agencies a on a.id=v.agency_id where a.approved
+            """;
+        var args=new ArrayList<Object>();
+        if(customer) sql+=" and v.active and not exists(select from reservations r where r.vehicle_id=v.id and r.kind='MAINTENANCE' and r.status='ACTIVE' and now()>=starts_at and now()<ends_at)";
+        if(u.role().equals("AGENCY")) { sql+=" and v.agency_id=?"; args.add(u.agency()); }
+        if(start!=null || end!=null) {
+            checkDates(start,end);
+            sql+="""
+                 and v.active and not exists(select from reservations r where r.vehicle_id=v.id
+                 and status in ('PENDING','CONFIRMED','ACTIVE') and starts_at<? and ends_at>?)
+                """;
+            args.add(midnight(end)); args.add(midnight(start));
+        }
+        return db.queryForList(sql+" order by br.name,m.name,v.id",args.toArray());
+    }
+
+    record Car(UUID agency_id,@NotBlank @Size(max=60) String brand,@NotBlank @Size(max=80) String model,
+        @NotBlank @Pattern(regexp="[1-9][0-9]{0,4}-[A-Za-zء-غف-ي]-[1-9][0-9]?") String registration,
+        @Min(1900) @Max(2200) int model_year, @Min(0) int mileage_km,
+        @NotNull @Pattern(regexp="Diesel|Electrique|Hybrid|LPG|Petrol") String fuel,
+        @NotNull @Pattern(regexp="Automatic|Manual") String gearbox,
+        @NotNull @Pattern(regexp="Economy|Compact|Sedan|SUV|Luxury|Van|Pickup|Other") String category,
+        @NotNull @Min(1) @Max(20) Integer seats,@NotNull @Min(1) @Max(8) Integer doors,
+        @Positive @Digits(integer=12,fraction=2) BigDecimal purchase_mad,LocalDate purchase_date,
+        @NotNull @Positive @Digits(integer=9,fraction=2) BigDecimal daily_rate_mad) {}
+
+    @Transactional @PostMapping({"/manage/vehicles","/manage/vehicles/{id}"})
+    UUID save(@AuthenticationPrincipal Account u,@PathVariable(required=false) UUID id,@Valid @RequestBody Car c) {
+        UUID agency=scope(u,c.agency_id);
+        if(c.purchase_date!=null && c.purchase_date.isAfter(LocalDate.now(MA)))
+            throw new ResponseStatusException(BAD_REQUEST);
+        var branches=db.queryForList("""
+            select b.id from branches b join agencies a on a.id=b.agency_id
+            where a.approved and a.id=? order by b.name limit 1
+            """,UUID.class,agency);
+        if(branches.isEmpty()) throw new ResponseStatusException(NOT_FOUND);
+        UUID brand=db.queryForObject("""
+            insert into vehicle_brands(name) values(?) on conflict(name) do update set name=excluded.name returning id
+            """,UUID.class,c.brand.trim());
+        UUID model=db.queryForObject("""
+            insert into vehicle_models(brand_id,name) values(?,?) on conflict(brand_id,name)
+            do update set name=excluded.name returning id
+            """,UUID.class,brand,c.model.trim());
+        if(id==null) id=db.queryForObject("""
+            insert into vehicles(agency_id,branch_id,model_id,registration,model_year,mileage_km,fuel,gearbox,daily_rate_mad)
+            values(?,?,?,?,?,?,?,?,?) returning id
+            """,UUID.class,agency,branches.getFirst(),model,c.registration.trim(),c.model_year,c.mileage_km,c.fuel,c.gearbox,c.daily_rate_mad);
+        else if(db.update("""
+            update vehicles set model_id=?,registration=?,model_year=?,mileage_km=?,fuel=?,gearbox=?,daily_rate_mad=?
+            where id=? and agency_id=?
+            """,model,c.registration.trim(),c.model_year,c.mileage_km,c.fuel,c.gearbox,c.daily_rate_mad,id,agency)==0)
+            throw new ResponseStatusException(NOT_FOUND);
+        db.update("""
+            update vehicles set seats=?,doors=?,purchase_mad=?,purchase_date=?,
+            category_id=(select id from vehicle_categories where name=?) where id=? and agency_id=?
+            """,c.seats,c.doors,c.purchase_mad,c.purchase_date,c.category,id,agency);
+        return id;
+    }
+
+    @GetMapping("/manage/cities")
+    List<Map<String,Object>> cities(@AuthenticationPrincipal Account u) {
+        return db.queryForList("""
+            select distinct on (b.agency_id) b.agency_id,b.city from branches b
+            join agencies a on a.id=b.agency_id where a.approved and (?='ADMIN' or b.agency_id=?)
+            order by b.agency_id,b.name
+            """,u.role(),u.agency());
+    }
+
+    @Transactional @PostMapping("/manage/vehicles/{id}/maintenance")
+    void maintenance(@AuthenticationPrincipal Account u,@PathVariable UUID id,@RequestParam boolean start) {
+        var v=lock(u,id);
+        if(!(boolean)v.get("active")) throw new ResponseStatusException(CONFLICT);
+        if(start) {
+            if(db.queryForObject("select exists(select from reservations where vehicle_id=? and status='ACTIVE')",
+                    Boolean.class,id)) throw new ResponseStatusException(CONFLICT);
+            // The exclusion constraint also blocks starting maintenance over a future booking.
+            db.update("""
+                insert into reservations(agency_id,vehicle_id,kind,status,starts_at,ends_at)
+                values(?,?,'MAINTENANCE','ACTIVE',clock_timestamp(),'infinity')
+                """,v.get("agency_id"),id);
+        } else if(db.update("""
+            update reservations set ends_at=clock_timestamp(),status='COMPLETED'
+            where vehicle_id=? and kind='MAINTENANCE' and status='ACTIVE' and ends_at='infinity'
+            """,id)==0) throw new ResponseStatusException(CONFLICT);
+    }
+
+    Map<String,Object> lock(Account u,UUID id) {
+        var rows=db.queryForList("""
+            select v.* from vehicles v join agencies a on a.id=v.agency_id where v.id=? and a.approved for update of v
+            """,id);
+        if(rows.isEmpty() || (u.agency()!=null && !u.agency().equals(rows.getFirst().get("agency_id"))))
+            throw new ResponseStatusException(NOT_FOUND);
+        return rows.getFirst();
+    }
+
+    @Transactional @PostMapping("/manage/vehicles/{id}/toggle")
+    void toggle(@AuthenticationPrincipal Account u,@PathVariable UUID id) {
+        var v=lock(u,id);
+        if((boolean)v.get("active") && db.queryForObject("""
+            select exists(select from reservations where vehicle_id=? and status in ('PENDING','CONFIRMED','ACTIVE')
+            and (ends_at>now() or status='ACTIVE'))
+            """,Boolean.class,id)) throw new ResponseStatusException(CONFLICT);
+        db.update("update vehicles set active=not active where id=?",id);
+    }
+
+    record Booking(@NotNull UUID vehicle,LocalDate start,LocalDate end,String email,@NotNull BigDecimal rate) {}
+    @Transactional @PostMapping("/reservations")
+    UUID book(@AuthenticationPrincipal Account u,@Valid @RequestBody Booking b) {
+        checkDates(b.start,b.end);
+        var v=lock(u,b.vehicle);
+        BigDecimal rate=(BigDecimal)v.get("daily_rate_mad");
+        if(!(boolean)v.get("active") || rate.compareTo(b.rate)!=0) throw new ResponseStatusException(CONFLICT);
+        Object agency=v.get("agency_id");
+        var profiles=db.queryForList("""
+            insert into customer_profiles(agency_id,user_id,full_name)
+            select ?,u.id,u.display_name from users u join user_roles r on r.user_id=u.id
+            where u.enabled and r.role_code='CUSTOMER' and lower(u.email)=lower(?)
+            on conflict(agency_id,user_id) do update set full_name=excluded.full_name returning id
+            """,UUID.class,agency,u.role().equals("CUSTOMER")?u.email():b.email);
+        if(profiles.isEmpty()) throw new ResponseStatusException(NOT_FOUND);
+        return db.queryForObject("""
+            insert into reservations(agency_id,vehicle_id,customer_id,starts_at,ends_at,quoted_mad)
+            values(?,?,?,?,?,?) returning id
+            """,UUID.class,agency,b.vehicle,profiles.getFirst(),midnight(b.start),midnight(b.end),
+            rate.multiply(BigDecimal.valueOf(ChronoUnit.DAYS.between(b.start,b.end))));
+    }
+
+    @GetMapping("/reservations")
+    List<Map<String,Object>> bookings(@AuthenticationPrincipal Account u) {
+        String sql="""
+            select r.id,r.status,r.quoted_mad,(starts_at at time zone 'Africa/Casablanca')::date::text as start,
+            (ends_at at time zone 'Africa/Casablanca')::date::text as finish,p.full_name,
+            br.name||' '||m.name as car,a.name agency,v.registration
+            from reservations r join customer_profiles p on p.id=r.customer_id join vehicles v on v.id=r.vehicle_id
+            join vehicle_models m on m.id=v.model_id join vehicle_brands br on br.id=m.brand_id
+            join agencies a on a.id=r.agency_id where r.kind='RENTAL'
+            """;
+        String order=" order by r.created_at desc";
+        return switch(u.role()) {
+            case "ADMIN" -> db.queryForList(sql+order);
+            case "AGENCY" -> db.queryForList(sql+" and r.agency_id=?"+order,u.agency());
+            default -> db.queryForList(sql+" and p.user_id=?"+order,u.id());
+        };
+    }
+
+    @PostMapping("/reservations/{id}/{action}")
+    void change(@AuthenticationPrincipal Account u,@PathVariable UUID id,@PathVariable String action) {
+        boolean customer=u.role().equals("CUSTOMER");
+        String guard=switch(action) {
+            case "CANCELLED" -> "r.status in ('PENDING','CONFIRMED') and r.ends_at>now()";
+            case "ACTIVE" -> "r.status='CONFIRMED' and r.starts_at<=now() and r.ends_at>now()";
+            case "COMPLETED" -> "r.status='ACTIVE'";
+            default -> throw new ResponseStatusException(BAD_REQUEST);
+        };
+        if(customer && !action.equals("CANCELLED")) throw new ResponseStatusException(FORBIDDEN);
+        String sql="""
+            update reservations r set status=? from customer_profiles p where r.id=? and p.id=r.customer_id and
+            """+guard;
+        int n=switch(u.role()) {
+            case "ADMIN" -> db.update(sql,action,id);
+            case "AGENCY" -> db.update(sql+" and r.agency_id=?",action,id,u.agency());
+            default -> db.update(sql+" and p.user_id=? and r.starts_at>now()",action,id,u.id());
+        };
+        if(n==0) throw new ResponseStatusException(CONFLICT);
+    }
+}
+
+@RestControllerAdvice
+class Conflicts {
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    @ResponseStatus(CONFLICT) void conflict() {}
+}

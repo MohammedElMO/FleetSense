@@ -4,6 +4,10 @@ volumes:
   postgres16:
 
 services:
+  mailpit:
+    image: axllent/mailpit:v1.27
+    ports:
+      - "127.0.0.1:${MAIL_PORT:-8025}:8025"
   postgres:
     image: postgres:16
     environment:
@@ -26,6 +30,11 @@ services:
       DB_USER: fleetsense
       DB_PASSWORD: ${DB_PASSWORD:-local-fleetsense-only}
       ML_API_URL: http://ml-api:8000
+      SPRING_MAIL_HOST: mailpit
+      SPRING_MAIL_PORT: 1025
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
     ports:
       - "127.0.0.1:${BACKEND_PORT:-8080}:8080"
     depends_on:
@@ -82,7 +91,7 @@ services:
     environment:
       API_BASE_URL: http://backend:8080
     ports:
-      - "${FRONTEND_PORT:-3000}:3000"
+      - "127.0.0.1:${FRONTEND_PORT:-3000}:3000"
     depends_on:
       backend:
         condition: service_healthy
