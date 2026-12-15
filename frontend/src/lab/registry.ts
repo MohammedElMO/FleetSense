@@ -129,7 +129,7 @@ export const labFeatures: LabFeature[] = [
     name:        "Fleet Optimizer",
     kind:        "optimization",
     mode:        "active",
-    status:      "planned",
+    status:      "ready",
     group:       "fleet",
     route:       "/lab/optimizer",
     description: "Which vehicles to buy within a budget to maximize expected profit.",

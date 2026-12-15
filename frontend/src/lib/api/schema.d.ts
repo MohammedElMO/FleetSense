@@ -220,10 +220,66 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/ai/optimizer/catalog": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Catalog */
+        get: operations["catalog_api_ai_optimizer_catalog_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ai/optimizer/solve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Solve */
+        post: operations["solve_api_ai_optimizer_solve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** Allocation */
+        Allocation: {
+            /** Name */
+            name: string;
+            /** Units */
+            units: number;
+            /** Invested */
+            invested: number;
+            /** Profit */
+            profit: number;
+        };
+        /** Bid */
+        Bid: {
+            /** Price */
+            price: number;
+            /** Rate */
+            rate: number;
+            /** Loss */
+            loss: number;
+            /** Available */
+            available: number;
+        };
         /** Bin */
         Bin: {
             /** Start */
@@ -334,6 +390,54 @@ export interface components {
             year: number;
             /** Cities */
             cities: components["schemas"]["DemandCity"][];
+        };
+        /** FleetRequest */
+        FleetRequest: {
+            /** City */
+            city: string;
+            /** Budget */
+            budget: number;
+            /** Maximum */
+            maximum: number;
+            /** Days */
+            days: number;
+            /** Roi */
+            roi: number;
+            /** Caution */
+            caution: number;
+            /** Maintenance */
+            maintenance: number;
+            /** Fixed */
+            fixed: number;
+            /** Variable */
+            variable: number;
+            /** Unexpected */
+            unexpected: number;
+            /** Bids */
+            bids: {
+                [key: string]: components["schemas"]["Bid"];
+            };
+        };
+        /** FleetResult */
+        FleetResult: {
+            /** Allocations */
+            allocations: components["schemas"]["Allocation"][];
+            /** Invested */
+            invested: number;
+            /** Revenue */
+            revenue: number;
+            /** Expected */
+            expected: number;
+            /** Roi */
+            roi: number;
+            /** Loss Probability */
+            loss_probability: number;
+            /** Low */
+            low: number;
+            /** High */
+            high: number;
+            /** Worst Average */
+            worst_average: number;
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -824,6 +928,29 @@ export interface components {
              */
             high: number;
         };
+        /** Vehicle */
+        Vehicle: {
+            /** Name */
+            name: string;
+            /** Make */
+            make: string;
+            /** Gear */
+            gear: string;
+            /** Fuel */
+            fuel: string;
+            /** Year */
+            year: number;
+            /** Price */
+            price: number;
+            /** Rate */
+            rate: number;
+            /** Loss */
+            loss: number;
+            /** Samples */
+            samples: number;
+            /** Matched */
+            matched: boolean;
+        };
     };
     responses: never;
     parameters: never;
@@ -1114,6 +1241,61 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Result"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    catalog_api_ai_optimizer_catalog_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: components["schemas"]["Vehicle"][];
+                    };
+                };
+            };
+        };
+    };
+    solve_api_ai_optimizer_solve_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FleetRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FleetResult"];
                 };
             };
             /** @description Validation Error */

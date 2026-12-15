@@ -1,4 +1,4 @@
-# FleetSense six-feature demo
+# FleetSense seven-feature demo
 
 From the repository root run `docker compose up -d --build` with Docker Compose 2.24 or newer. Open [the lab](http://localhost:3000/lab). The demo does not require a local .env or a training run. Use only trusted revisions because the Python service deserializes joblib models.
 
@@ -10,6 +10,7 @@ From the repository root run `docker compose up -d --build` with Docker Compose 
 | [Demand](http://localhost:3000/lab/demand) | UK–Morocco travel index and separate Turin hourly replay | [Seasonality](../docs/reports/feature-4-demand.md) and [replay](../docs/reports/feature-4-turin.md) |
 | [Profitability](http://localhost:3000/lab/profitability) | HCP cost projections and financial scenarios | [Report](../docs/reports/feature-5-profitability.md) |
 | [Risk](http://localhost:3000/lab/risk) | 10,000 conditional simulations using the HCP panel | [Report](../docs/reports/feature-6-risk.md) |
+| [Optimizer](http://localhost:3000/lab/optimizer) | Budget and risk constrained fleet planning | [Report](../docs/reports/feature-7-optimizer.md) |
 
 The API reads the frozen [models](models/) if a task has no local champion directory. Training writes to ignored ml/artifacts. Restart ml-api after local promotion. Keep the corresponding Turin run alongside its champion. Model cards, selected run metadata, comparison metrics and hourly predictions are included. The resale snapshot is the local LightGBM run on 87,542 total listings. The research report also describes experiments beyond this particular run.
 
