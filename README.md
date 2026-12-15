@@ -2,6 +2,15 @@ BismiAllah
 
 # FleetSense
 
+## Six-feature demo
+
+With Docker Compose 2.24 or newer, run `docker compose up -d --build` from
+this checkout. Open [FleetSense](http://localhost:3000/lab). No dataset
+imports, training, credentials or local .env file are required for the demo.
+The [release notes](release/README.md) list the six features, bundled data,
+training results, source licenses and instructions for rebuilding locally.
+The older development notes below describe individual services.
+
 **Which vehicles should a Moroccan car-rental agency buy, within a budget, to
 maximize profit?** FleetSense answers it as a chain of AI features, each with
 its own endpoint and its own Model Lab screen. Read `AGENTS.md` first — it is

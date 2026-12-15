@@ -115,6 +115,10 @@ function Simulator({ options }: { options: Options }) {
           </label>
           <div className="mb-4 flex justify-between text-xs text-[--fs-text-muted]"><span>Empty</span><span>Fully booked</span></div>
           {market && estimate.data && <Forecast estimate={estimate.data} occupancy={occupancy} />}
+          {market && estimate.data && <a className="block text-sm font-semibold underline"
+            href={"/lab/profitability?rate=" + Math.round(estimate.data.value) + "&days=" + Math.round(365 * occupancy / 100)}>
+            Check profitability with this rate and occupancy →
+          </a>}
           <p className="mt-4 text-xs leading-relaxed text-[--fs-text-secondary]">
             Gross revenue before fees, insurance and operating costs. Ranges scale the daily price at fixed occupancy. Demand is not predicted.
           </p>

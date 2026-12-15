@@ -1,0 +1,98 @@
+{
+  "seed": 42,
+  "config": {
+    "folds": 5,
+    "moroccan_cities": [
+      "Casablanca",
+      "Marrakech",
+      "Agadir",
+      "Rabat",
+      "Tanger",
+      "F\u00e8s",
+      "Oujda",
+      "Essaouira",
+      "K\u00e9nitra",
+      "T\u00e9touan",
+      "Mekn\u00e8s",
+      "Nador"
+    ],
+    "coverage": 0.9,
+    "split": {
+      "train": 0.7,
+      "calibration": 0.15,
+      "test": 0.15
+    }
+  },
+  "source": "Turo vehicle factors applied to TipCar city medians. Metrics cover US listings only.",
+  "reference_mad": 671.4110454581589,
+  "fx_date": "2026-12-11",
+  "mad_per_usd": 10.2075,
+  "currency": "MAD",
+  "features": [
+    "make",
+    "model",
+    "category",
+    "automatic",
+    "year"
+  ],
+  "metrics": {
+    "mae": 355.62134392803694,
+    "mape": 0.3295175455933834,
+    "rmse": 763.1281840728478,
+    "r2": 0.5204427348556651
+  },
+  "conformal_q": 0.6728092908675259,
+  "coverage_target": 0.9,
+  "coverage_test": 0.9016890428757037,
+  "median_interval_width": 973.1219819789567,
+  "profile": {
+    "quantiles": {
+      "0.0": 102.08,
+      "0.25": 398.09,
+      "0.5": 653.28,
+      "0.75": 1122.83,
+      "0.95": 2979.058499999985,
+      "0.99": 6512.39,
+      "1.0": 20404.79
+    },
+    "categories": {
+      "car": {
+        "count": 20459,
+        "median": 571.62
+      },
+      "minivan": {
+        "count": 1171,
+        "median": 602.24
+      },
+      "suv": {
+        "count": 7932,
+        "median": 785.98
+      },
+      "truck": {
+        "count": 1143,
+        "median": 745.15
+      },
+      "van": {
+        "count": 79,
+        "median": 1122.83
+      }
+    },
+    "unique": {
+      "make": 56,
+      "model": 816,
+      "category": 5,
+      "automatic": 2,
+      "year": 65
+    },
+    "year_range": [
+      1927,
+      2019
+    ]
+  },
+  "split_sizes": [
+    21548,
+    4618,
+    4618
+  ],
+  "dataset_sha256": "7a66ff52b5404790e45e5aef24b86b0e69d656f8b361a4954b220ef77baa3d03"
+}

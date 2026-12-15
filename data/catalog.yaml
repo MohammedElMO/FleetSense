@@ -1,4 +1,10 @@
 datasets:
+  hcp:
+    name: HCP Morocco monthly consumer price indices, January 2017 to August 2026
+    page: https://data.gov.ma/data/fr/dataset/data_i4166
+    licence: ODbL
+    url: https://data.gov.ma/data/dataset/7582f4fb-f157-414b-814a-4c1b474b8d87/resource/bd692621-d8ba-4463-8d43-e66c3313ae59/download/i_i4166_data.xlsx
+    sha256: 082c44b67815dc5242921d55be7df871b3ac6e57751b43d588315139ce2a8973
   turin:
     name: Turin free-floating car-sharing trips
     page: https://doi.org/10.17632/drtn5499j2.1

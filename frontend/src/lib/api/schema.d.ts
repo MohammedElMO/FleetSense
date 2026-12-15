@@ -186,10 +186,53 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/ai/profitability/inflation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Inflation */
+        get: operations["inflation_api_ai_profitability_inflation_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ai/risk/simulate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Simulate Plan */
+        post: operations["simulate_plan_api_ai_risk_simulate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** Bin */
+        Bin: {
+            /** Start */
+            start: number;
+            /** End */
+            end: number;
+            /** Count */
+            count: number;
+        };
         /** CityBenchmark */
         CityBenchmark: {
             /** Date */
@@ -200,6 +243,22 @@ export interface components {
             agencies: number;
             /** Median Daily Mad */
             median_daily_mad: number;
+        };
+        /** CostPanel */
+        CostPanel: {
+            /** Cities */
+            cities: {
+                [key: string]: {
+                    [key: string]: components["schemas"]["CostSeries"];
+                };
+            };
+        };
+        /** CostSeries */
+        CostSeries: {
+            /** History */
+            history: number[];
+            /** Factors */
+            factors: number[];
         };
         /** CurvePoint */
         CurvePoint: {
@@ -344,6 +403,70 @@ export interface components {
          */
         ModelCardResponse: {
             [key: string]: unknown;
+        };
+        /** Period */
+        Period: {
+            /** Year */
+            year: number;
+            /** Mean */
+            mean: number;
+            /** Low */
+            low: number;
+            /** Median */
+            median: number;
+            /** High */
+            high: number;
+        };
+        /** Plan */
+        Plan: {
+            /** City */
+            city: string;
+            /** Years */
+            years: number;
+            /** Purchase */
+            purchase: number;
+            /** Rate */
+            rate: number;
+            /** Rate Low */
+            rate_low: number;
+            /** Rate High */
+            rate_high: number;
+            /** Days */
+            days: number;
+            /** Days Low */
+            days_low: number;
+            /** Days High */
+            days_high: number;
+            /** Loss */
+            loss: number;
+            /** Parts */
+            parts: number;
+            /** Fuel */
+            fuel: number;
+            /** Services */
+            services: number;
+            /** Maintenance */
+            maintenance: number;
+            /** Other */
+            other: number;
+            /** Insurance */
+            insurance: number;
+            /** Tax */
+            tax: number;
+            /** Variable */
+            variable: number;
+            /** Unexpected */
+            unexpected: number;
+            /** Lower Demand */
+            lower_demand: boolean;
+            /** Higher Maintenance */
+            higher_maintenance: boolean;
+            /** Lower Rate */
+            lower_rate: boolean;
+            /** Downtime */
+            downtime: boolean;
+            /** Higher Fuel */
+            higher_fuel: boolean;
         };
         /**
          * ProjectionRequest
@@ -626,6 +749,33 @@ export interface components {
              * @default []
              */
             warnings: string[];
+        };
+        /** Result */
+        Result: {
+            /** Paths */
+            paths: number;
+            /** Periods */
+            periods: components["schemas"]["Period"][];
+            /** Histogram */
+            histogram: components["schemas"]["Bin"][];
+            /** Gain */
+            gain: number;
+            /** Loss */
+            loss: number;
+            /** Even */
+            even: number;
+            /** Roi */
+            roi: number;
+            /** Var95 */
+            var95: number;
+            /** Cvar95 */
+            cvar95: number;
+            /** Sensitivity */
+            sensitivity: {
+                [key: string]: number;
+            };
+            /** Baseline */
+            baseline: number;
         };
         /** Scenario */
         Scenario: {
@@ -920,6 +1070,59 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HourlyReport"];
+                };
+            };
+        };
+    };
+    inflation_api_ai_profitability_inflation_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CostPanel"];
+                };
+            };
+        };
+    };
+    simulate_plan_api_ai_risk_simulate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Plan"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Result"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

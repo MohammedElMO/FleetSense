@@ -1,0 +1,38 @@
+{
+  "champion_metric": "mae",
+  "champion": "lightgbm",
+  "friedman": {
+    "statistic": NaN,
+    "p_value": NaN
+  },
+  "submodels": {
+    "lightgbm": {
+      "params": {
+        "n_estimators": 425,
+        "learning_rate": 0.1785436060870726,
+        "num_leaves": 97,
+        "min_child_samples": 38,
+        "subsample": 0.6624074561769746,
+        "colsample_bytree": 0.662397808134481,
+        "reg_lambda": 0.014936568554617643
+      },
+      "test": {
+        "mae": 28360.34210743003,
+        "mape": 0.22906601088752798,
+        "rmse": 93122.31093816047,
+        "r2": 0.5960151983822497
+      },
+      "cv_mae_mean": 29558.894972810802,
+      "cv_fold_maes": [
+        29832.124144556004,
+        30204.009515257192,
+        29997.777912446352,
+        29531.225305695192,
+        28229.337986099257
+      ],
+      "groupkfold_mae": 50236.5667466691,
+      "conformal_q": 0.3495045552121964,
+      "conformal_coverage_test": 0.8927048431312824
+    }
+  }
+}

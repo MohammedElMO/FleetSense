@@ -14,6 +14,7 @@ export function FeaturePage({
   switcher,
   tryIt,
   modelCard,
+  cardLabel = "Model card",
   about,
 }: {
   title: string;
@@ -23,6 +24,7 @@ export function FeaturePage({
   switcher?: ReactNode;
   tryIt: ReactNode;
   modelCard: ReactNode;
+  cardLabel?: string;
   about: ReactNode;
 }) {
   return (
@@ -79,7 +81,7 @@ export function FeaturePage({
                 "data-[state=active]:shadow-none data-[state=active]:bg-transparent",
               ].join(" ")}
             >
-              {val === "try" ? "Try it" : val === "card" ? "Model card" : "About"}
+              {val === "try" ? "Try it" : val === "card" ? cardLabel : "About"}
             </TabsTrigger>
           ))}
         </TabsList>

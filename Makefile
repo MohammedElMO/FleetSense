@@ -11,6 +11,11 @@ SUBMODEL  ?=
 # Extra args forwarded to training (subset of submodels / tuning budget).
 TRAIN_ARGS := $(if $(SUBMODELS),--submodels $(SUBMODELS)) $(if $(TRIALS),--trials $(TRIALS))
 
+.DEFAULT_GOAL := setup
+.PHONY: train-inflation
+train-inflation:
+	docker compose run --build --rm --no-deps trainer python -m fleetsense_ml.tasks.inflation.train
+
 .PHONY: setup data train promote api front gen-api test lint up down
 
 setup:            ## Install everything (uv sync + frontend install)

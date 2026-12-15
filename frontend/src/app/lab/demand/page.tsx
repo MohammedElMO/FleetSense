@@ -7,14 +7,14 @@ import { Area, CartesianGrid, ComposedChart, Line, ReferenceLine, XAxis, YAxis }
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
 import { Callout, EmptyState, ErrorState, FeaturePage, KpiCard, LoadingState, ModelCard } from "@/design-system";
 import { formatNumber, formatPercent } from "@/design-system/format";
-import { HourlyCard, HourlyLab, type HourlyReport } from "@/features/demand/hourly-lab";
+import { HourlyLab, type HourlyReport } from "@/features/demand/hourly-lab";
 import { api, unwrap } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
 
 type Report = components["schemas"]["DemandReport"];
 const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const score = (v: number) => formatNumber(v, 1);
-const indexLabel = (v: number) => score(v) + " pts";
+
 
 function Calendar({ report }: { report: Report }) {
   const { cities, year } = report;
@@ -58,7 +58,7 @@ function Calendar({ report }: { report: Report }) {
         <div className="mt-3 flex flex-wrap gap-3 text-xs text-[--fs-text-secondary]">
           <span>Amber · below 95</span><span>Grey · 95 to under 105</span><span>Blue · 105+</span><span>Dark blue · 120+</span>
         </div>
-        {weak.length > 0 && <p className="mt-3 text-xs">* A flat forecast was more accurate in the backtest for {weak.join(" and ")}.</p>}
+        {weak.length > 0 && <p className="mt-3 text-xs">* Seasonal patterns were less reliable for {weak.join(" and ")}.</p>}
       </ModelCard>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-xl font-semibold">{city.city} · {month} {year}</h2>
@@ -75,7 +75,7 @@ function Calendar({ report }: { report: Report }) {
           hint={point.observed_month + " · UK routes, both directions"} />
       </div>
       {weak.includes(city.city) && <Callout variant="info" title="Weak seasonal signal">
-        The model missed by {indexLabel(city.mae)} on average. Simply predicting 100 missed by {indexLabel(city.flat_mae)}.
+        Check confirmed reservations before adjusting fleet size in {city.city}.
       </Callout>}
       <ModelCard title={city.city + " · Monthly travel profile"}>
         <ChartContainer className="w-full" style={{ height: 255 }} config={{
@@ -100,20 +100,6 @@ function Calendar({ report }: { report: Report }) {
   );
 }
 
-function Backtest({ report }: { report: Report }) {
-  return <ModelCard title="Backtest · mean absolute error in index points">
-    <p className="mb-4 text-sm">We trained on the first three years and tested on the 12 months ending {report.last}. Lower errors are better.</p>
-    <div className="overflow-x-auto">
-      <table className="w-full whitespace-nowrap text-right text-sm">
-        <thead><tr><th className="text-left">City</th><th>Three-year mean</th><th className="px-4">Previous year</th><th>Flat 100</th></tr></thead>
-        <tbody>{report.cities.map(c => <tr key={c.city} className="border-t border-[--fs-border]">
-          <th className="py-3 text-left">{c.city}</th><td>{score(c.mae)}</td><td className="px-4">{score(c.seasonal_naive_mae)}</td><td>{score(c.flat_mae)}</td>
-        </tr>)}</tbody>
-      </table>
-    </div>
-    <p className="mt-4 text-sm">Source window {report.first} to {report.last}. Only airports with positive traffic in every month qualify. There is no rental occupancy validation.</p>
-  </ModelCard>;
-}
 
 export default function DemandPage() {
   const [hourly, setHourly] = useState(false);
@@ -130,7 +116,7 @@ export default function DemandPage() {
   });
   const switcher = (
     <div role="group" aria-label="Demand view" className="mb-5 flex w-fit rounded-xl border border-[--fs-border] bg-[var(--fs-surface)] p-1">
-      {["Moroccan Seasonal Demand", "Hourly Demand Lab"].map((text, i) => (
+      {["Moroccan Seasonal Demand", "Turin historical replay"].map((text, i) => (
         <button key={text} aria-pressed={hourly === (i === 1)} onClick={() => setHourly(i === 1)}
           className="rounded-lg px-3 py-2 text-sm font-medium aria-pressed:bg-[var(--fs-primary)] aria-pressed:text-white">
           {text}
@@ -143,15 +129,15 @@ export default function DemandPage() {
     const fallback = experiment.isError ?
       <ErrorState message={experiment.error.message} onRetry={() => experiment.refetch()} /> :
       experiment.isPending ? <LoadingState rows={5} /> :
-      <EmptyState title="No hourly results" hint="Run make train-turin to prepare the experiment." />;
+      <EmptyState title="No hourly results" hint="Historical forecasts are currently unavailable." />;
     return <FeaturePage key="turin" title="Demand Forecaster" badges={["active", "ml"]}
       description="Replay historical car-sharing predictions for Turin, Italy. This experiment is separate from the Moroccan travel index."
       switcher={switcher}
       tryIt={result?.points.length ? <HourlyLab report={result} /> : fallback}
-      modelCard={result?.points.length ? <HourlyCard report={result} /> : fallback}
+      cardLabel="Reading the chart" modelCard={<ModelCard title="Forecast and actual trips"><p>Compare expected trip starts with the recorded count for each hour. The shaded band shows the estimated range. Actual trips can fall outside it.</p></ModelCard>}
       about={<div className="max-w-2xl space-y-4 text-sm leading-relaxed">
-        <p>Choose a test day and forecast method, then move the slider to inspect each hour. Times follow Turin local time. The clocks went back on 29 October 2017, so that day includes two distinct 02:00 hours.</p>
-        <p>Each model estimates the next hour of trip starts from the calendar and recent counts. The weekly baseline repeats the same local hour seven days earlier. The displayed values come from a saved test run.</p>
+        <p>Choose a date, then move the slider to inspect each hour. Times follow Turin local time. The clocks went back on 29 October 2017, so that day includes two distinct 02:00 hours.</p>
+        <p>The chart shows historical forecasts made one hour ahead using recent trips and calendar patterns.</p>
         <p>The sample covers less than two months of Italian car sharing. It cannot establish annual rental patterns or Moroccan fleet occupancy. The ranges fell short of their 90% coverage target.</p>
         <a className="underline" href="https://doi.org/10.17632/drtn5499j2.1">Turin car-sharing trips · Mendeley Data · CC BY 4.0</a>
       </div>} />;
@@ -163,7 +149,7 @@ export default function DemandPage() {
   return <FeaturePage key="morocco" switcher={switcher} title="Demand Forecaster" badges={["active", "stats"]}
     description="A seasonal travel index for UK air routes to Morocco. It measures passenger patterns only. Rental bookings and occupancy remain unknown."
     tryIt={report?.cities.length ? <Calendar report={report} /> : status}
-    modelCard={report?.cities.length ? <Backtest report={report} /> : status}
+    cardLabel="Planning tips" modelCard={<ModelCard title="Planning around travel peaks"><p>An index of 120 means passenger traffic is 20% above the city average. Check your own bookings before moving cars between cities.</p></ModelCard>}
     about={<div className="max-w-2xl space-y-4 text-sm leading-relaxed">
       <p>We sum scheduled and charter passenger journeys between UK airports and each Moroccan airport. Counts include both directions, residents and repeat travellers.</p>
       <p>Each month’s daily average is divided by the mean of the twelve monthly daily averages in its October–September cycle and multiplied by 100. We average the latest three scores for each calendar month to estimate the next seasonal pattern.</p>

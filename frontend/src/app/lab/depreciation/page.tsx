@@ -53,6 +53,11 @@ function Details({ vehicle }: { vehicle: Vehicle }) {
             <dd className="mt-1 text-lg font-semibold tabular-nums">{value}</dd></div>
         ))}
       </dl>
+      <a className="block text-sm font-semibold underline"
+        href={"/lab/profitability?purchase=" + Math.round(vehicle.purchase ?? current.value) +
+          "&loss=" + Math.max(0, Math.round(row.loss / end.years_ahead))}>
+        Check profitability with this value and average annual depreciation →
+      </a>
       <Section title="Projected market value" description="The shaded range reflects uncertainty in resale estimates. Future market changes are excluded.">
         <div className={panel}>
           <RangeLineChart height={260} data={curve.map(p => ({ ...p, label: p.years_ahead ? "+" + p.years_ahead + "y" : "Today" }))} />

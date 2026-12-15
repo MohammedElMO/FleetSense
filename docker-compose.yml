@@ -8,13 +8,17 @@ services:
     build:
       context: ./ml
       target: api
-    env_file: .env
+    env_file:
+      - path: .env
+        required: false
     environment:
       ARTIFACTS_DIR: /app/ml/artifacts
+      FLEETSENSE_SNAPSHOT: /app/snapshot
     ports:
       - "8000:8000"
     volumes:
       - ./ml/artifacts:/app/ml/artifacts:ro
+      - ./release/models:/app/snapshot:ro
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://localhost:8000/api/ai/health')"]
       interval: 10s
@@ -26,7 +30,9 @@ services:
     build:
       context: ./ml
       target: trainer
-    env_file: .env
+    env_file:
+      - path: .env
+        required: false
     environment:
       DATA_DIR: /app/data
       ARTIFACTS_DIR: /app/ml/artifacts

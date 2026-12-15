@@ -50,7 +50,7 @@ export function Comparison({ report }: { report: HourlyReport }) {
 export function HourlyLab({ report }: { report: HourlyReport }) {
   const dates = Array.from(new Set(report.points.map(p => p.hour.slice(0, 10))));
   const [day, setDay] = useState(dates[0]);
-  const [model, setModel] = useState(report.champion);
+  const model = report.champion;
   const [slot, setSlot] = useState(0);
   // Keep the saved Italian wall time and offset, regardless of browser timezone.
   const hours = report.points.filter(p => p.hour.startsWith(day));
@@ -71,21 +71,15 @@ export function HourlyLab({ report }: { report: HourlyReport }) {
   return (
     <div className="min-w-0 space-y-5">
       <ModelCard title="Turin, Italy · Hourly trip starts">
-        <div className="grid gap-4 sm:grid-cols-2">
-          <label className="min-w-0 space-y-1 text-sm font-medium">Test day
+        <div className="grid max-w-xs">
+          <label className="min-w-0 space-y-1 text-sm font-medium">Date
             <select className="fs-input fs-select w-full" value={day}
               onChange={e => { setDay(e.target.value); setSlot(0); }}>
               {dates.map(d => <option key={d} value={d}>{dateLabel(d)}</option>)}
             </select>
           </label>
-          <label className="min-w-0 space-y-1 text-sm font-medium">Forecast method
-            <select className="fs-input fs-select w-full" value={model} onChange={e => setModel(e.target.value)}>
-              {Object.keys(report.scores).map(id =>
-                <option key={id} value={id}>{label(id)}{id === report.champion ? " · Champion" : ""}</option>)}
-            </select>
-          </label>
         </div>
-        <p className="mt-4 text-sm">{formatNumber(total)} actual starts · {decimal(avgError)} average absolute error for this day</p>
+        <p className="mt-4 text-sm">{formatNumber(total)} actual starts · {decimal(avgError)} trips off per hour on average</p>
         <ChartContainer className="my-3 w-full" style={{ height: 275 }} config={{
           predicted: { label: "Forecast", color: "var(--fs-accent)" },
           actual: { label: "Actual", color: "#0f766e" },
@@ -116,11 +110,10 @@ export function HourlyLab({ report }: { report: HourlyReport }) {
             hint={"Range " + decimal(row.low) + " – " + decimal(row.high)} />
           <KpiCard label="Actual starts" value={formatNumber(row.actual)}
             hint={row.low <= row.actual && row.actual <= row.high ? "Inside range" : "Outside range"} />
-          <KpiCard label="Absolute error" value={decimal(Math.abs(error))}
+          <KpiCard label="Difference in trips" value={decimal(Math.abs(error))}
             hint={error === 0 ? "Exact match" : error > 0 ? "Forecast was high" : "Forecast was low"} />
         </div>
       </ModelCard>
-      <Comparison report={report} />
     </div>
   );
 }

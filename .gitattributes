@@ -1,0 +1,6 @@
+# Preserve checksums and avoid huge textual diffs for the published data.
+/data/raw/** binary
+/data/processed/** binary
+/release/models/**/*.joblib binary
+/release/models/**/*.csv -text
+/release/models/**/*.json -text
