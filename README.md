@@ -4,6 +4,8 @@ BismiAllah
 
 ## Six-feature demo
 
+**[How to run FleetSense](RUN.md)** covers installation, startup, testing all six features and troubleshooting.
+
 With Docker Compose 2.24 or newer, run `docker compose up -d --build` from
 this checkout. Open [FleetSense](http://localhost:3000/lab). No dataset
 imports, training, credentials or local .env file are required for the demo.
