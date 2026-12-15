@@ -1,21 +1,55 @@
 name: fleetsense
 
-# ml-api (FastAPI) + trainer (on demand) + frontend (Next.js).
-# Spring Boot will join later; big data services live in docker-compose.bigdata.yml.
+volumes:
+  postgres16:
 
 services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: fleetsense
+      POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:-local-admin-only}
+      DB_PASSWORD: ${DB_PASSWORD:-local-fleetsense-only}
+    volumes:
+      - postgres16:/var/lib/postgresql/data
+      - ./backend/postgres/01-fleetsense.sql:/docker-entrypoint-initdb.d/01-fleetsense.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "fleetsense"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+
+  backend:
+    build: ./backend
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/fleetsense
+      DB_USER: fleetsense
+      DB_PASSWORD: ${DB_PASSWORD:-local-fleetsense-only}
+      ML_API_URL: http://ml-api:8000
+    ports:
+      - "127.0.0.1:${BACKEND_PORT:-8080}:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      ml-api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/api/health"]
+      interval: 5s
+      timeout: 5s
+      start_period: 45s
+      retries: 12
+
   ml-api:
     build:
       context: ./ml
       target: api
-    env_file:
-      - path: .env
-        required: false
     environment:
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
       ARTIFACTS_DIR: /app/ml/artifacts
       FLEETSENSE_SNAPSHOT: /app/snapshot
     ports:
-      - "8000:8000"
+      - "127.0.0.1:${ML_PORT:-8000}:8000"
     volumes:
       - ./ml/artifacts:/app/ml/artifacts:ro
       - ./release/models:/app/snapshot:ro
@@ -30,12 +64,12 @@ services:
     build:
       context: ./ml
       target: trainer
-    env_file:
-      - path: .env
-        required: false
     environment:
-      DATA_DIR: /app/data
-      ARTIFACTS_DIR: /app/ml/artifacts
+      - MUCARS_DATA_URL
+      - AVITO2025_DATA_URL
+      - AVITO2026_DATA_URL
+      - DATA_DIR=/app/data
+      - ARTIFACTS_DIR=/app/ml/artifacts
     volumes:
       - ./data:/app/data
       - ./ml/artifacts:/app/ml/artifacts
@@ -46,9 +80,9 @@ services:
     build:
       context: ./frontend
     environment:
-      API_BASE_URL: http://ml-api:8000
+      API_BASE_URL: http://backend:8080
     ports:
-      - "3000:3000"
+      - "${FRONTEND_PORT:-3000}:3000"
     depends_on:
-      ml-api:
+      backend:
         condition: service_healthy

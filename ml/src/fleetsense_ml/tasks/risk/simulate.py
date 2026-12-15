@@ -75,7 +75,7 @@ class Result(BaseModel):
     baseline: float
 
 
-def simulate(p: Plan, history: np.ndarray, factors: np.ndarray) -> Result:
+def paths(p: Plan, history: np.ndarray, factors: np.ndarray) -> tuple[np.ndarray, float, np.ndarray, dict]:
     # Common random draws make comparisons between stress settings reproducible.
     rng = np.random.default_rng(2026)
     shape = (N, p.years)
@@ -113,6 +113,14 @@ def simulate(p: Plan, history: np.ndarray, factors: np.ndarray) -> Result:
         costs[:, :, 2] *= 1.20
 
     cumulative = profit(rate, days, costs).cumsum(axis=1).round(2)
+    drivers = {"Daily rate": rate, "Booked days": np.rint(days), "Unexpected costs": extra}
+    for i, name in enumerate(["Maintenance", "Parts", "Fuel", "Services"]):
+        drivers[name] = costs[:, :, i]
+    return cumulative, float(base), rate * np.rint(days), drivers
+
+
+def simulate(p: Plan, history: np.ndarray, factors: np.ndarray) -> Result:
+    cumulative, base, _, drivers = paths(p, history, factors)
     total = cumulative[:, -1]
     periods = []
     for year, values in enumerate(cumulative.T, 1):
@@ -120,9 +128,6 @@ def simulate(p: Plan, history: np.ndarray, factors: np.ndarray) -> Result:
         periods.append(Period(year=year, mean=values.mean(), low=low, median=mid, high=high))
     counts, edges = np.histogram(total, bins=20 if np.ptp(total) else 1)
     bins = [Bin(start=edges[i], end=edges[i + 1], count=n) for i, n in enumerate(counts)]
-    drivers = {"Daily rate": rate, "Booked days": np.rint(days), "Unexpected costs": extra}
-    for i, name in enumerate(["Maintenance", "Parts", "Fuel", "Services"]):
-        drivers[name] = costs[:, :, i]
     ranks = rankdata(total)
     sensitivity = {}
     for key, values in drivers.items():

@@ -40,6 +40,9 @@ frontend/tsconfig.tsbuildinfo
 .ipynb_checkpoints/
 
 # OS / editors
+backend/target/
+*.dump
+.env.external
 .DS_Store
 .idea/
 *.log
