@@ -67,13 +67,16 @@ Import everything from `@/design-system`. shadcn primitives live in
 - **`AppShell`** — fixed sidebar + main canvas. Sidebar built from `lab/registry.ts`.
   Feature icons are per-kind (not all the same icon). Active nav = pale blue pill.
 - **`FeaturePage`** — breadcrumb + 28px Manrope title + tab strip (underline active state).
+  The optional `switcher` slot above the tabs switches between independent
+  datasets on the same screen. Demand uses it for Morocco and Turin. Each
+  view has its own Try it, Model card and About content.
   Every AI feature uses exactly this.
 - **`Section`** — titled content block with 17px Manrope heading + muted description.
 - **`Callout`** — info / warning / destructive inline note. Border-left accent, icon, title.
 
 ### Data display
 - **`KpiCard`** — 28px Manrope value, 11px uppercase label. `accent` prop = blue tint.
-- **`PredictionCard`** — dominant 36px value + AI badge + range bar + 90% interval bounds.
+- **`PredictionCard`** — dominant 36px value, AI badge and range bar. The default label is “90% range”. Pass `rangeLabel="Illustrative range"` for transferred bounds without local coverage validation, as in the Moroccan rental simulator.
   **Always use this to show any ML prediction — never a bare number.**
 - **`MetricTable`** — custom table (not shadcn Table) with champion left-border accent.
 - **`ModelCard`** + **`FactList`** — titled info card with divider rows.

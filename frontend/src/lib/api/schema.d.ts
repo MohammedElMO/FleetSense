@@ -81,10 +81,185 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/ai/depreciation/predict": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Project */
+        post: operations["project_api_ai_depreciation_predict_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ai/rental-price/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Options */
+        get: operations["options_api_ai_rental_price_options_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ai/rental-price/model-card": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Card */
+        get: operations["card_api_ai_rental_price_model_card_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ai/rental-price/predict": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Predict */
+        post: operations["predict_api_ai_rental_price_predict_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ai/demand/forecast": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Forecast */
+        get: operations["forecast_api_ai_demand_forecast_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ai/demand/hourly": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Hourly
+         * @description Replay held-out predictions from the promoted run without loading training dependencies.
+         */
+        get: operations["hourly_api_ai_demand_hourly_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ai/profitability/inflation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Inflation */
+        get: operations["inflation_api_ai_profitability_inflation_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ai/risk/simulate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Simulate Plan */
+        post: operations["simulate_plan_api_ai_risk_simulate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** Bin */
+        Bin: {
+            /** Start */
+            start: number;
+            /** End */
+            end: number;
+            /** Count */
+            count: number;
+        };
+        /** CityBenchmark */
+        CityBenchmark: {
+            /** Date */
+            date: string;
+            /** Vehicles */
+            vehicles: number;
+            /** Agencies */
+            agencies: number;
+            /** Median Daily Mad */
+            median_daily_mad: number;
+        };
+        /** CostPanel */
+        CostPanel: {
+            /** Cities */
+            cities: {
+                [key: string]: {
+                    [key: string]: components["schemas"]["CostSeries"];
+                };
+            };
+        };
+        /** CostSeries */
+        CostSeries: {
+            /** History */
+            history: number[];
+            /** Factors */
+            factors: number[];
+        };
         /** CurvePoint */
         CurvePoint: {
             /**
@@ -115,10 +290,112 @@ export interface components {
              */
             km: number;
         };
+        /** DemandCity */
+        DemandCity: {
+            /** City */
+            city: string;
+            /** Airport */
+            airport: string;
+            /** Mae */
+            mae: number;
+            /** Flat Mae */
+            flat_mae: number;
+            /** Seasonal Naive Mae */
+            seasonal_naive_mae: number;
+            /** Points */
+            points: components["schemas"]["DemandPoint"][];
+        };
+        /** DemandPoint */
+        DemandPoint: {
+            /** Month */
+            month: number;
+            /** Index */
+            index: number;
+            /** Low */
+            low: number;
+            /** High */
+            high: number;
+            /** Passengers */
+            passengers: number;
+            /** Observed */
+            observed: number;
+            /** Observed Month */
+            observed_month: string;
+        };
+        /** DemandReport */
+        DemandReport: {
+            /** Run Id */
+            run_id: string;
+            /** First */
+            first: string;
+            /** Last */
+            last: string;
+            /** Year */
+            year: number;
+            /** Cities */
+            cities: components["schemas"]["DemandCity"][];
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /** HourlyPoint */
+        HourlyPoint: {
+            /**
+             * Hour
+             * Format: date-time
+             */
+            hour: string;
+            /** Actual */
+            actual: number;
+            /** Forecasts */
+            forecasts: {
+                [key: string]: components["schemas"]["HourlyPrediction"];
+            };
+        };
+        /** HourlyPrediction */
+        HourlyPrediction: {
+            /** Value */
+            value: number;
+            /** Low */
+            low: number;
+            /** High */
+            high: number;
+        };
+        /** HourlyReport */
+        HourlyReport: {
+            /** Run Id */
+            run_id: string;
+            /** Champion */
+            champion: string;
+            /** Source */
+            source: string;
+            /** Timezone */
+            timezone: string;
+            /** Coverage Target */
+            coverage_target: number;
+            /** Split Hours */
+            split_hours: number[];
+            /** Trips */
+            trips: number;
+            /** Scores */
+            scores: {
+                [key: string]: components["schemas"]["HourlyScore"];
+            };
+            /** Points */
+            points: components["schemas"]["HourlyPoint"][];
+        };
+        /** HourlyScore */
+        HourlyScore: {
+            /** Cv Mae */
+            cv_mae: number;
+            /** Mae */
+            mae: number;
+            /** Rmse */
+            rmse: number;
+            /** Coverage */
+            coverage: number;
         };
         /**
          * ModelCardResponse
@@ -126,6 +403,232 @@ export interface components {
          */
         ModelCardResponse: {
             [key: string]: unknown;
+        };
+        /** Period */
+        Period: {
+            /** Year */
+            year: number;
+            /** Mean */
+            mean: number;
+            /** Low */
+            low: number;
+            /** Median */
+            median: number;
+            /** High */
+            high: number;
+        };
+        /** Plan */
+        Plan: {
+            /** City */
+            city: string;
+            /** Years */
+            years: number;
+            /** Purchase */
+            purchase: number;
+            /** Rate */
+            rate: number;
+            /** Rate Low */
+            rate_low: number;
+            /** Rate High */
+            rate_high: number;
+            /** Days */
+            days: number;
+            /** Days Low */
+            days_low: number;
+            /** Days High */
+            days_high: number;
+            /** Loss */
+            loss: number;
+            /** Parts */
+            parts: number;
+            /** Fuel */
+            fuel: number;
+            /** Services */
+            services: number;
+            /** Maintenance */
+            maintenance: number;
+            /** Other */
+            other: number;
+            /** Insurance */
+            insurance: number;
+            /** Tax */
+            tax: number;
+            /** Variable */
+            variable: number;
+            /** Unexpected */
+            unexpected: number;
+            /** Lower Demand */
+            lower_demand: boolean;
+            /** Higher Maintenance */
+            higher_maintenance: boolean;
+            /** Lower Rate */
+            lower_rate: boolean;
+            /** Downtime */
+            downtime: boolean;
+            /** Higher Fuel */
+            higher_fuel: boolean;
+        };
+        /**
+         * ProjectionRequest
+         * @example {
+         *       "city": "Casablanca",
+         *       "fiscal_hp": 6,
+         *       "fuel": "Diesel",
+         *       "gearbox": "Manual",
+         *       "km": 85000,
+         *       "make": "Dacia",
+         *       "model": "Sandero",
+         *       "year": 2019
+         *     }
+         */
+        ProjectionRequest: {
+            /**
+             * Make
+             * @example Dacia
+             */
+            make: string;
+            /**
+             * Model
+             * @example Sandero
+             */
+            model: string;
+            /**
+             * Year
+             * @example 2019
+             */
+            year: number;
+            /**
+             * Km
+             * @example 85000
+             */
+            km: number;
+            /**
+             * Fuel
+             * @example Diesel
+             */
+            fuel: string;
+            /**
+             * Gearbox
+             * @example Manual
+             */
+            gearbox: string;
+            /**
+             * Fiscal Hp
+             * @example 6
+             */
+            fiscal_hp: number;
+            /**
+             * City
+             * @example Casablanca
+             */
+            city: string;
+            /**
+             * Condition
+             * @example Good
+             */
+            condition?: string | null;
+            /** Origin */
+            origin?: string | null;
+            /** First Owner */
+            first_owner?: string | null;
+            /** Doors */
+            doors?: number | null;
+            /** Km Per Year */
+            km_per_year: number;
+            /** Years Ahead */
+            years_ahead: number;
+            /** Purchase Price */
+            purchase_price?: number | null;
+        };
+        /** RentalCard */
+        RentalCard: {
+            /** Reference Mad */
+            reference_mad: number;
+            /** Run Id */
+            run_id: string;
+            /** Submodel */
+            submodel: string;
+            /** Source */
+            source: string;
+            /** Fx Date */
+            fx_date: string;
+            /** Mad Per Usd */
+            mad_per_usd: number;
+            /** Metrics */
+            metrics: {
+                [key: string]: number;
+            };
+            /** Coverage Target */
+            coverage_target: number;
+            /** Coverage Test */
+            coverage_test: number;
+            /** Median Interval Width */
+            median_interval_width: number;
+            /** Split Sizes */
+            split_sizes: number[];
+        };
+        /** RentalEstimate */
+        RentalEstimate: {
+            /** City */
+            city: string;
+            /** Reference City */
+            reference_city: string;
+            benchmark: components["schemas"]["CityBenchmark"];
+            /** Vehicle Factor */
+            vehicle_factor: number;
+            /** Value */
+            value: number;
+            /** Low */
+            low: number;
+            /** High */
+            high: number;
+            /** Currency */
+            currency: string;
+            /** Model Version */
+            model_version: string;
+            /** Source */
+            source: string;
+        };
+        /** RentalOptions */
+        RentalOptions: {
+            /** Vehicles */
+            vehicles: components["schemas"]["RentalVehicle"][];
+            /** Cities */
+            cities: string[];
+            /** Benchmarks */
+            benchmarks: {
+                [key: string]: components["schemas"]["CityBenchmark"];
+            };
+        };
+        /** RentalRequest */
+        RentalRequest: {
+            /** Make */
+            make: string;
+            /** Model */
+            model: string;
+            /** Year */
+            year: number;
+            /** Category */
+            category: string;
+            /** Automatic */
+            automatic: boolean;
+            /** City */
+            city: string;
+            /** Reference City */
+            reference_city?: string | null;
+        };
+        /** RentalVehicle */
+        RentalVehicle: {
+            /** Make */
+            make: string;
+            /** Model */
+            model: string;
+            /** Year */
+            year: number;
+            /** Category */
+            category: string;
+            /** Automatic */
+            automatic: boolean;
         };
         /**
          * ResaleOptions
@@ -246,6 +749,49 @@ export interface components {
              * @default []
              */
             warnings: string[];
+        };
+        /** Result */
+        Result: {
+            /** Paths */
+            paths: number;
+            /** Periods */
+            periods: components["schemas"]["Period"][];
+            /** Histogram */
+            histogram: components["schemas"]["Bin"][];
+            /** Gain */
+            gain: number;
+            /** Loss */
+            loss: number;
+            /** Even */
+            even: number;
+            /** Roi */
+            roi: number;
+            /** Var95 */
+            var95: number;
+            /** Cvar95 */
+            cvar95: number;
+            /** Sensitivity */
+            sensitivity: {
+                [key: string]: number;
+            };
+            /** Baseline */
+            baseline: number;
+        };
+        /** Scenario */
+        Scenario: {
+            /** Annual Km */
+            annual_km: number;
+            estimate: components["schemas"]["ResaleResponse"];
+            /** Loss */
+            loss: number;
+            /** Monthly Loss */
+            monthly_loss: number;
+            /** Loss Per Km */
+            loss_per_km: number;
+            /** Retained */
+            retained: number | null;
+            /** Purchase Gap */
+            purchase_gap: number | null;
         };
         /** ValidationError */
         ValidationError: {
@@ -369,6 +915,205 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ResaleResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    project_api_ai_depreciation_predict_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProjectionRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Scenario"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    options_api_ai_rental_price_options_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RentalOptions"];
+                };
+            };
+        };
+    };
+    card_api_ai_rental_price_model_card_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RentalCard"];
+                };
+            };
+        };
+    };
+    predict_api_ai_rental_price_predict_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RentalRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RentalEstimate"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    forecast_api_ai_demand_forecast_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DemandReport"];
+                };
+            };
+        };
+    };
+    hourly_api_ai_demand_hourly_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HourlyReport"];
+                };
+            };
+        };
+    };
+    inflation_api_ai_profitability_inflation_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CostPanel"];
+                };
+            };
+        };
+    };
+    simulate_plan_api_ai_risk_simulate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Plan"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Result"];
                 };
             };
             /** @description Validation Error */

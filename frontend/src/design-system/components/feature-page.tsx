@@ -11,16 +11,20 @@ export function FeaturePage({
   description,
   badges,
   modelVersion,
+  switcher,
   tryIt,
   modelCard,
+  cardLabel = "Model card",
   about,
 }: {
   title: string;
   description: string;
   badges: StatusBadgeVariant[];
   modelVersion?: string;
+  switcher?: ReactNode;
   tryIt: ReactNode;
   modelCard: ReactNode;
+  cardLabel?: string;
   about: ReactNode;
 }) {
   return (
@@ -56,6 +60,7 @@ export function FeaturePage({
         ) : null}
       </div>
 
+      {switcher}
       {/* Tabs */}
       <Tabs defaultValue="try">
         <TabsList
@@ -76,7 +81,7 @@ export function FeaturePage({
                 "data-[state=active]:shadow-none data-[state=active]:bg-transparent",
               ].join(" ")}
             >
-              {val === "try" ? "Try it" : val === "card" ? "Model card" : "About"}
+              {val === "try" ? "Try it" : val === "card" ? cardLabel : "About"}
             </TabsTrigger>
           ))}
         </TabsList>

@@ -1,4 +1,41 @@
 datasets:
+  hcp:
+    name: HCP Morocco monthly consumer price indices, January 2017 to August 2026
+    page: https://data.gov.ma/data/fr/dataset/data_i4166
+    licence: ODbL
+    url: https://data.gov.ma/data/dataset/7582f4fb-f157-414b-814a-4c1b474b8d87/resource/bd692621-d8ba-4463-8d43-e66c3313ae59/download/i_i4166_data.xlsx
+    sha256: 082c44b67815dc5242921d55be7df871b3ac6e57751b43d588315139ce2a8973
+  turin:
+    name: Turin free-floating car-sharing trips
+    page: https://doi.org/10.17632/drtn5499j2.1
+    licence: CC BY 4.0
+    url: https://data.mendeley.com/public-api/zip/drtn5499j2/download/1
+    csv_sha256: deef428d5ee379f4110a751f7b574f7769ca98bb770f560ffbdf61f55c9eb942
+  uk_caa:
+    name: UK CAA Table 12.1 international passenger traffic by route
+    page: https://www.caa.co.uk/data-and-analysis/uk-aviation-market/airports/uk-airport-data/
+    licence: UK Civil Aviation Authority, check reuse terms before redistribution
+  turo:
+    fx:
+      mad_per_usd: '10.2075'
+      date: '2026-12-11'
+      source: https://fr.investing.com/currencies/usd-mad-historical-data
+    name: Turo Rental Car Pricing Info by theriley106
+    page: https://www.kaggle.com/datasets/theriley106/turo-rental-car-pricing-info
+    licence: CC0 per Kaggle
+    url: https://www.kaggle.com/api/v1/datasets/download/theriley106/turo-rental-car-pricing-info
+    sha256: ab4b7d113ab05f81e4a4d381431b922bbce4c59490c5305c03f74be6a09b51a4
+  getaround:
+    name: Getaround pricing (research)
+    page: https://huggingface.co/datasets/pradelf/getaround-dataset
+    licence: MIT per mirror, upstream rights unverified
+    url: https://huggingface.co/datasets/pradelf/getaround-dataset/resolve/7a1d7f9e364920dd126bb83ad33d662ee4e6550b/get_around_pricing_project.csv
+    sha256: 56c0db152d641422fa3c2f1bfbb6c86532832b34d29e02633f6b5b9cdad42edf
+  tipcar:
+    name: TipCar press city benchmarks
+    page: https://tipcar.ma/presse
+    url: https://tipcar.ma/presse
+    licence: Cite TipCar and link the press page. Aggregate benchmarks only.
   mucars:
     name: MUCars 2024 — Moroccan Used Cars Dataset
     page: https://data.mendeley.com/datasets/vjrbcb2rrt/2

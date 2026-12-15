@@ -1,0 +1,1 @@
+"""Rental baseline_median."""

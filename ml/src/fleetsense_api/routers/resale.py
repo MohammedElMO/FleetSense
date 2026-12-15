@@ -17,7 +17,7 @@ TASK = "resale"
 _CARD_LARGE_FIELDS = {"options"}
 
 
-def _predictor(request: Request):
+def resale_predictor(request: Request):
     predictor = request.app.state.model_store.get(TASK)
     if predictor is None:
         raise ApiError(
@@ -31,17 +31,17 @@ def _predictor(request: Request):
 @router.get("/options", response_model=ResaleOptions)
 def options(request: Request) -> dict:
     """Dropdown values (valid makes, models per make, fuels, ...)."""
-    return _predictor(request).card["options"]
+    return resale_predictor(request).card["options"]
 
 
 @router.get("/model-card", response_model=ModelCardResponse)
 def model_card(request: Request) -> dict:
     """The champion's model card, without the large options block."""
-    card = _predictor(request).card
+    card = resale_predictor(request).card
     return {k: v for k, v in card.items() if k not in _CARD_LARGE_FIELDS}
 
 
 @router.post("/predict", response_model=ResaleResponse)
 def predict(request: Request, car: ResaleRequest) -> ResaleResponse:
     """Today's value + range, and the value curve for the coming years."""
-    return _predictor(request).predict(car)
+    return resale_predictor(request).predict(car)

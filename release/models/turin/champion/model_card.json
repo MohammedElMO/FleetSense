@@ -1,0 +1,55 @@
+{
+  "run_id": "20261214T210343Z-nogit",
+  "submodel": "lightgbm",
+  "source": "Turin car sharing, Mendeley drtn5499j2 v1",
+  "unit": "trip starts per hour",
+  "features": [
+    "hour",
+    "weekday",
+    "weekend",
+    "hour_sin",
+    "hour_cos",
+    "lag_1h",
+    "lag_2h",
+    "lag_3h",
+    "lag_1d",
+    "lag_7d",
+    "mean_3h",
+    "mean_24h",
+    "mean_168h"
+  ],
+  "rows": 122016,
+  "complete_day_trips": 120669,
+  "empty_hours": 9,
+  "hours": 1369,
+  "split_hours": [
+    696,
+    168,
+    337
+  ],
+  "test_start": "2017-10-19 00:00:00+02:00",
+  "test_end": "2017-11-01 23:00:00+01:00",
+  "metrics": {
+    "cv_mae": 13.964800259834865,
+    "fold_mae": [
+      11.994366086253626,
+      21.19578527367226,
+      11.164825351935995,
+      11.000634327519762,
+      14.46839025979268
+    ],
+    "mae": 12.727937097782961,
+    "rmse": 17.964046583216934,
+    "coverage": 0.8397626112759644,
+    "conformal_q": 0.3085179659538457
+  },
+  "config": {
+    "timezone": "Europe/Rome",
+    "folds": 5,
+    "validation_hours": 72,
+    "calibration_days": 7,
+    "test_days": 14,
+    "coverage": 0.9
+  },
+  "seed": 42
+}

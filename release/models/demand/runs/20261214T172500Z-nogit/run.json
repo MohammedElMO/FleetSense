@@ -1,0 +1,260 @@
+{
+  "sources": [
+    {
+      "month": "202210",
+      "url": "https://www.caa.co.uk/Documents/Download/9075/32e34274-9690-46e4-8878-0117dffc5ed8/5510",
+      "sha256": "e9db4181db7821361d278170a59e8e80cc92bea4459b01cb31c354b8c41f9dc9"
+    },
+    {
+      "month": "202211",
+      "url": "https://www.caa.co.uk/Documents/Download/9076/9da4976f-b286-4d70-acb4-e9813edb7766/5563",
+      "sha256": "2080208992cb6d45725f233ac4bfecfe5f25c284abc9ce68cd39ad9e00a06de6"
+    },
+    {
+      "month": "202212",
+      "url": "https://www.caa.co.uk/Documents/Download/9077/31632962-d7b6-4df4-a5fd-6df78e65d88c/5597",
+      "sha256": "994996325f28d2c7e84ae3743f759d49e3e2b3c392a7b57fa1e28f903c679168"
+    },
+    {
+      "month": "202301",
+      "url": "https://www.caa.co.uk/Documents/Download/10276/b2eedadb-6813-4a7e-8f52-ccb12618268c/5672",
+      "sha256": "96638081e67416013548bfa0a747726ff7db5c40cd9f3cb6f8c94d67264571ef"
+    },
+    {
+      "month": "202302",
+      "url": "https://www.caa.co.uk/Documents/Download/10277/52ebaa92-48a7-4cf5-8b63-3a552885fd1d/5729",
+      "sha256": "08341b9fe77545568938b4949bdf3c1e375e3b0421843d5d3b64f3b8df8be9d0"
+    },
+    {
+      "month": "202303",
+      "url": "https://www.caa.co.uk/Documents/Download/10278/1e9bdc86-3d01-4ce5-bf6f-c7db62cca73c/5772",
+      "sha256": "da4e3b6bb2135482c00bde143d486033094b6498ee00c64f21fcef5eee7cc89a"
+    },
+    {
+      "month": "202304",
+      "url": "https://www.caa.co.uk/Documents/Download/10279/59c9f4d7-eff7-4f56-9cdb-74834880621c/6020",
+      "sha256": "ad931b1d8c2b6cbd0cd012364555931aafad2baead7337e1d894834905863abd"
+    },
+    {
+      "month": "202305",
+      "url": "https://www.caa.co.uk/Documents/Download/10280/650d4267-5248-4ad3-91b9-8415d7927dcb/6080",
+      "sha256": "9329acc072abd2f114c706ff96fdc2d13241d8365b52f2fe4cd02ce90cc2f16a"
+    },
+    {
+      "month": "202306",
+      "url": "https://www.caa.co.uk/Documents/Download/10281/12e30b54-31d1-4f61-9470-e621ae18c9ce/16104",
+      "sha256": "82d46e3c86d6a2f6aa117c8f31846673e837faeca1fa28a5371f7f18960d9c7b"
+    },
+    {
+      "month": "202307",
+      "url": "https://www.caa.co.uk/Documents/Download/10282/43583d2e-eaf7-49a7-9bd5-bdc446f4ee0d/16155",
+      "sha256": "9021b511e03cd28967519e2da01a79daf9f06b3fcc8c6b4732731cc25738ac60"
+    },
+    {
+      "month": "202308",
+      "url": "https://www.caa.co.uk/Documents/Download/10283/ada3f8ef-b87d-49a4-95de-00a6d2e67a03/16202",
+      "sha256": "f112c97507939b3a7706c6b782bdf90643af9605bb274dd643c6efd6cc3a6c12"
+    },
+    {
+      "month": "202309",
+      "url": "https://www.caa.co.uk/Documents/Download/10284/7c8b9944-7932-4cd0-a836-65ecf59fb3eb/16240",
+      "sha256": "2cdcae51ba8fea72a37b38399ff19000312705273778c111c24980f2f9ad2385"
+    },
+    {
+      "month": "202310",
+      "url": "https://www.caa.co.uk/Documents/Download/10285/40272546-e2e1-4a9f-bff0-11da5b900fe0/16281",
+      "sha256": "243b6172c7859af2095a69fc99ca7e7540fd71f9bfa01e8c4783288fad5de6c3"
+    },
+    {
+      "month": "202311",
+      "url": "https://www.caa.co.uk/Documents/Download/10286/ea1a5261-86fc-4931-849f-85e1e908090a/16338",
+      "sha256": "8168f69af5a0bd73747e5613f5a85cce74b11a75a8fb112acd255ef1d0ee5ae3"
+    },
+    {
+      "month": "202312",
+      "url": "https://www.caa.co.uk/Documents/Download/10287/6b0c057f-6224-4c17-b09a-76992846219f/16376",
+      "sha256": "9133d561ddcf84155515ddd1abf200a846d38581d70b2b69ed7440c5a0804f07"
+    },
+    {
+      "month": "202401",
+      "url": "https://www.caa.co.uk/Documents/Download/11899/dda6ab8f-a98e-4fe9-9eef-d68fecd22130/16413",
+      "sha256": "6abf35f37d86243580d3810b4a8cab1e35e59dc53954c438bb036a3dee02021b"
+    },
+    {
+      "month": "202402",
+      "url": "https://www.caa.co.uk/Documents/Download/11900/ac681269-1636-44cd-8044-ed9612e30829/16509",
+      "sha256": "f0c90f1e42ebe2c888b8d1d1d0db4db8ddb0196971df93890e86cd4656366a1d"
+    },
+    {
+      "month": "202403",
+      "url": "https://www.caa.co.uk/Documents/Download/11901/12c05e71-0e64-4463-ad79-f1c991451b0f/16556",
+      "sha256": "f900d788d10f61d97680b21d0cc9251cea8f78802e94085e70343d7c35df3f7f"
+    },
+    {
+      "month": "202404",
+      "url": "https://www.caa.co.uk/Documents/Download/11902/f6bb5cf6-bd7d-4901-a3d5-8730618170e3/16591",
+      "sha256": "d10621e86b361441d1f8b7ab9ea2d97b79f86b25c6798a67dcd56c85a3e26ad7"
+    },
+    {
+      "month": "202405",
+      "url": "https://www.caa.co.uk/Documents/Download/11903/cc374f6d-5a1e-4470-8a68-1f7a49525161/16605",
+      "sha256": "8070ff225e9d45c021c0a603ce9566d7ab8ddd004775bc113ce331769cdfb70c"
+    },
+    {
+      "month": "202406",
+      "url": "https://www.caa.co.uk/Documents/Download/11904/f044d823-0284-4d78-9744-ca439ce3f3cb/16672",
+      "sha256": "90004ba3da311a4d7c04d52d9b349db64df70a9d72b633e1dd1c948dcf53d15b"
+    },
+    {
+      "month": "202407",
+      "url": "https://www.caa.co.uk/Documents/Download/11905/71dc2913-7da9-4f67-9cb7-e0eb6f5b2c94/16693",
+      "sha256": "51817dca6e5a8796b883b2fc92deb612f42eff88987ca13335b161069d4df074"
+    },
+    {
+      "month": "202408",
+      "url": "https://www.caa.co.uk/Documents/Download/11906/7ae45bcc-d0b5-45b1-8726-70f8a4d48cbc/16758",
+      "sha256": "48fa004914df0df4a7ee001a9aad107c0f61fd7a93f6f6e989e0fed9ee947104"
+    },
+    {
+      "month": "202409",
+      "url": "https://www.caa.co.uk/Documents/Download/11907/4ba74b90-06f3-4dc0-9ad3-2870d235bfda/16793",
+      "sha256": "0a169ce8585820b47926434384965fe71fb88072976343d75489cac29745053c"
+    },
+    {
+      "month": "202410",
+      "url": "https://www.caa.co.uk/Documents/Download/11908/1fab3277-8867-4eba-8cee-10b511ca3dc2/16842",
+      "sha256": "054ed30c6e7fa96ec18285132c84a16e4f0b60708fb9d0b08b0c9e989242d967"
+    },
+    {
+      "month": "202411",
+      "url": "https://www.caa.co.uk/Documents/Download/11909/95005a40-189c-43fc-a7aa-ad8519199624/16858",
+      "sha256": "8b20dc2af00dff642846b87e6f7554f455d465bf4333cde0854ab95f15ce000f"
+    },
+    {
+      "month": "202412",
+      "url": "https://www.caa.co.uk/Documents/Download/11910/4d230d1f-dab6-4c1a-992a-431b9cca89a2/16937",
+      "sha256": "ced3483ce5a451d29def1d1c00e839807954b4211811661573f75feea71b923c"
+    },
+    {
+      "month": "202501",
+      "url": "https://www.caa.co.uk/Documents/Download/23995/23907051-3e36-4e54-b7aa-53d0296849df/16983",
+      "sha256": "c5c0878193b688f27cd84baed7097550bbfcf8bd3343e6382a35da2b0e27d3a6"
+    },
+    {
+      "month": "202502",
+      "url": "https://www.caa.co.uk/Documents/Download/23996/6890c139-9322-4a92-9e12-b6c70d505aa7/17035",
+      "sha256": "9fc3336d83e272f09e641a8623c66fd4192e5d7334a0f9197bc7075bf7470bc3"
+    },
+    {
+      "month": "202503",
+      "url": "https://www.caa.co.uk/Documents/Download/23997/f0ce4b8e-b2f8-4552-b794-4f36fd4afe9a/17115",
+      "sha256": "53c85e964980f179fd748b51f62f0af28f429dd148be58c3431f57ce030ff41b"
+    },
+    {
+      "month": "202504",
+      "url": "https://www.caa.co.uk/Documents/Download/23998/5d9b9059-c768-4362-a04a-6a995ccd8728/17118",
+      "sha256": "24a7d94cc551de0d8f640aeceec1f6d838a6af605c2009fe4621ab655184c0d0"
+    },
+    {
+      "month": "202505",
+      "url": "https://www.caa.co.uk/Documents/Download/23999/bef52f86-c7e4-4149-bf9c-c2d7bde57643/17197",
+      "sha256": "58f56e5a49e71ee094a794b940a1da2e87a3143acc77b645ca74c1cdfe6b403d"
+    },
+    {
+      "month": "202506",
+      "url": "https://www.caa.co.uk/Documents/Download/24000/70cf208e-d8f7-4cab-8da0-ab741d4bad38/17230",
+      "sha256": "771e3ebc793f58260076f1cc7cb1aa7b76149645fd2071ae2d69a0771014e0a4"
+    },
+    {
+      "month": "202507",
+      "url": "https://www.caa.co.uk/Documents/Download/24001/61fd76fe-ece0-4cb0-a241-1952408c69f2/17269",
+      "sha256": "933a6d6657ae3abeb2b78f073a3dccb131671c30205272e5419174d2bf0af8f3"
+    },
+    {
+      "month": "202508",
+      "url": "https://www.caa.co.uk/Documents/Download/24002/f1522057-647c-4e41-9843-6bd078f52041/17288",
+      "sha256": "ffacb14387ab5261f5aca82993b312e2324f5076ced288a7db36982136bef374"
+    },
+    {
+      "month": "202509",
+      "url": "https://www.caa.co.uk/Documents/Download/24003/a90c0dd7-e580-4607-b1d9-0b4fc72566fc/17323",
+      "sha256": "1e0c893034d81f5131ac36107629c84cf0903219a95ee50476816e1e6bfd41b9"
+    },
+    {
+      "month": "202510",
+      "url": "https://www.caa.co.uk/Documents/Download/24004/1aab68b5-a600-4dc1-bff6-d4a25993cf43/17393",
+      "sha256": "aa7b4cf38385a278f37ade0fe35d0f23ef7e8e63a0f6b5a97b34b20289bd12b3"
+    },
+    {
+      "month": "202511",
+      "url": "https://www.caa.co.uk/Documents/Download/24005/7ac785d1-1474-4246-b873-af523d7fda31/17438",
+      "sha256": "5ce1fbc7a37b392ee435615b5ce6fa57701fa3c3fe42a5e64f2caa9be548a131"
+    },
+    {
+      "month": "202512",
+      "url": "https://www.caa.co.uk/Documents/Download/24006/5e4b38df-f940-4834-ab26-724a2b84c6a1/17492",
+      "sha256": "0d83472b317a76c0f17bf6e132a59b3a06ab3b635d600f9899c02991b7c9efb7"
+    },
+    {
+      "month": "202601",
+      "url": "https://www.caa.co.uk/Documents/Download/26829/e2548804-d8c7-42bf-ab81-566bfa71f2a8/17593",
+      "sha256": "65068114d418150e539e5f0ff5ed775065d27fb9cbdd4e219eb775dfcc55f753"
+    },
+    {
+      "month": "202602",
+      "url": "https://www.caa.co.uk/Documents/Download/26830/c0f92078-96bc-487d-a2a8-3322fe1f515d/17633",
+      "sha256": "625a0c4433d4e87b747e381e36c975b7b4617800f651fdfb1b21a3765654dc9a"
+    },
+    {
+      "month": "202603",
+      "url": "https://www.caa.co.uk/Documents/Download/26831/02fd6f2a-38da-479a-adf4-71b3044fee9a/17668",
+      "sha256": "8e3901b94c30f93e463f5fc3e464d9f5be56e7a994568066c0af620b943cdb10"
+    },
+    {
+      "month": "202604",
+      "url": "https://www.caa.co.uk/Documents/Download/26832/08bbd4e2-a71a-419d-804a-07be45481ef9/17704",
+      "sha256": "0f8a0a232d4436fd814a3f72f1ea8bd3b403651230ef7d24b25eedf051824034"
+    },
+    {
+      "month": "202605",
+      "url": "https://www.caa.co.uk/Documents/Download/26833/11a95c0b-983c-49fc-ba36-4599da419397/17752",
+      "sha256": "f9408a096eea40ed67761dbb0ec43672172fe9a1c7b16b0bacaa02fd18e23df4"
+    },
+    {
+      "month": "202606",
+      "url": "https://www.caa.co.uk/Documents/Download/26834/a4abec12-44d2-47fc-acd0-e4a9d246d7c4/17791",
+      "sha256": "ef4ff755828134c211cf66e004615c33f59e505fdd6f150839f425b288e6b927"
+    },
+    {
+      "month": "202607",
+      "url": "https://www.caa.co.uk/Documents/Download/26835/3da8b582-a7bc-4678-8f53-2873ddc395d5/17830",
+      "sha256": "7090bb83462a27a42377e05d7415a12c0794d7f73d6e945d7948021dc52ff402"
+    },
+    {
+      "month": "202608",
+      "url": "https://www.caa.co.uk/Documents/Download/26836/b61a64e5-6594-4741-9e56-8dd672c053dd/17878",
+      "sha256": "ee1b91e90ec50fa3b8710679aeaa6fe286ac79f10c95fa81669aabc2d61f0662"
+    },
+    {
+      "month": "202609",
+      "url": "https://www.caa.co.uk/Documents/Download/26837/1b2d30a5-fe61-4deb-a75e-c755f250023f/17919",
+      "sha256": "15973eb8444636916ca84fed3bf0160a82dc385a3957770aa4d099472b119329"
+    }
+  ],
+  "config": {
+    "last_month": "2026-09",
+    "months": 48,
+    "airports": {
+      "AGADIR (AL MASSIRA)": "Agadir",
+      "CASABLANCA MOHAMED V": "Casablanca",
+      "MARRAKESH": "Marrakech",
+      "TANGIERS (IBN BATUTA)": "Tanger",
+      "ESSAOUIRA": "Essaouira",
+      "FEZ": "F\u00e8s",
+      "OUARZAZATE": "Ouarzazate",
+      "RABAT": "Rabat",
+      "TETOUAN": "T\u00e9touan",
+      "ERRACHIDIA": "Errachidia"
+    }
+  }
+}

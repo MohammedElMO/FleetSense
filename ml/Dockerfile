@@ -26,6 +26,7 @@ RUN --mount=type=cache,target=/root/.cache/uv \
 
 # --- API runtime -----------------------------------------------------------
 FROM deps-api AS api
+RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 && rm -rf /var/lib/apt/lists/*
 COPY pyproject.toml uv.lock ./
 COPY src ./src
 RUN --mount=type=cache,target=/root/.cache/uv \
@@ -40,6 +41,7 @@ CMD ["python", "-m", "uvicorn", "fleetsense_api.main:app", "--host", "0.0.0.0", 
 
 # --- Trainer ---------------------------------------------------------------
 FROM deps-trainer AS trainer
+RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 && rm -rf /var/lib/apt/lists/*
 COPY pyproject.toml uv.lock ./
 COPY src ./src
 COPY configs ./ml/configs

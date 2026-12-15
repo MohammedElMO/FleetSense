@@ -1,0 +1,4 @@
+folds: 5
+moroccan_cities: [Casablanca, Marrakech, Agadir, Rabat, Tanger, Fès, Oujda, Essaouira, Kénitra, Tétouan, Meknès, Nador]
+coverage: 0.90
+split: {train: 0.70, calibration: 0.15, test: 0.15}

@@ -9,6 +9,16 @@ import type { paths } from "./schema";
  */
 export const api = createClient<paths>({ baseUrl: "" });
 
+export async function unwrap<T>(promise: Promise<{ data?: T; error?: unknown }>): Promise<T> {
+  const { data, error } = await promise;
+  if (error !== undefined) {
+    if (isApiError(error)) throw new Error(error.error.message);
+    throw new Error("Unexpected API error");
+  }
+  if (data === undefined) throw new Error("Empty API response");
+  return data;
+}
+
 export interface ApiError {
   error: { code: string; message: string; details?: unknown };
 }

@@ -11,7 +11,7 @@ from fastapi import FastAPI
 
 from fleetsense_api.errors import register_error_handlers
 from fleetsense_api.model_store import ModelStore
-from fleetsense_api.routers import health, resale
+from fleetsense_api.routers import demand, depreciation, health, profitability, rental, resale, risk
 from fleetsense_api.settings import get_settings
 from fleetsense_ml.core.logging import get_logger
 
@@ -37,6 +37,11 @@ def create_app() -> FastAPI:
     register_error_handlers(app)
     app.include_router(health.router, prefix="/api/ai")
     app.include_router(resale.router, prefix="/api/ai")
+    app.include_router(depreciation.router, prefix="/api/ai")
+    app.include_router(rental.router, prefix="/api/ai")
+    app.include_router(demand.router, prefix="/api/ai")
+    app.include_router(profitability.router, prefix="/api/ai")
+    app.include_router(risk.router, prefix="/api/ai")
     return app
 
 

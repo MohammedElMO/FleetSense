@@ -106,6 +106,6 @@ LightGBM champion, mean |SHAP| on 2,000 training samples (run
 
 ## 7. Next
 
-Feature 2 (Depreciation Explorer) is a calculation on this champion — no new
-model needed. Feature 3 (Rental Price Estimator) needs the Getaround/Turo
+[Feature 2 (Depreciation Explorer)](feature-2-depreciation.md) uses this champion.
+Feature 3 (Rental Price Estimator) needs the Getaround/Turo
 datasets (placeholders ready).

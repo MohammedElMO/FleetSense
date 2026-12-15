@@ -1,0 +1,710 @@
+{
+  "run_id": "20261214T172500Z-nogit",
+  "first": "2022-10",
+  "last": "2026-09",
+  "year": 2027,
+  "cities": [
+    {
+      "city": "Agadir",
+      "airport": "AGADIR (AL MASSIRA)",
+      "mae": 8.520106973721164,
+      "flat_mae": 5.585007139208339,
+      "seasonal_naive_mae": 10.091661391499894,
+      "points": [
+        {
+          "index": 88.2,
+          "low": 83.7,
+          "high": 107.1,
+          "passengers": 63101,
+          "observed": 83.7,
+          "month": 1,
+          "observed_month": "2026-01"
+        },
+        {
+          "index": 108.7,
+          "low": 101.6,
+          "high": 121.5,
+          "passengers": 69174,
+          "observed": 101.6,
+          "month": 2,
+          "observed_month": "2026-02"
+        },
+        {
+          "index": 106.8,
+          "low": 99.4,
+          "high": 125.6,
+          "passengers": 82201,
+          "observed": 109.1,
+          "month": 3,
+          "observed_month": "2026-03"
+        },
+        {
+          "index": 108.2,
+          "low": 89.7,
+          "high": 115.5,
+          "passengers": 84264,
+          "observed": 115.5,
+          "month": 4,
+          "observed_month": "2026-04"
+        },
+        {
+          "index": 102.0,
+          "low": 89.1,
+          "high": 114.7,
+          "passengers": 77017,
+          "observed": 102.2,
+          "month": 5,
+          "observed_month": "2026-05"
+        },
+        {
+          "index": 102.8,
+          "low": 86.8,
+          "high": 116.5,
+          "passengers": 72311,
+          "observed": 99.1,
+          "month": 6,
+          "observed_month": "2026-06"
+        },
+        {
+          "index": 102.8,
+          "low": 78.1,
+          "high": 109.4,
+          "passengers": 77261,
+          "observed": 102.5,
+          "month": 7,
+          "observed_month": "2026-07"
+        },
+        {
+          "index": 102.0,
+          "low": 83.3,
+          "high": 110.5,
+          "passengers": 76429,
+          "observed": 101.4,
+          "month": 8,
+          "observed_month": "2026-08"
+        },
+        {
+          "index": 103.6,
+          "low": 83.1,
+          "high": 114.7,
+          "passengers": 73876,
+          "observed": 101.3,
+          "month": 9,
+          "observed_month": "2026-09"
+        },
+        {
+          "index": 85.0,
+          "low": 59.5,
+          "high": 98.0,
+          "passengers": 73876,
+          "observed": 98.0,
+          "month": 10,
+          "observed_month": "2025-10"
+        },
+        {
+          "index": 94.4,
+          "low": 85.9,
+          "high": 120.6,
+          "passengers": 68376,
+          "observed": 93.7,
+          "month": 11,
+          "observed_month": "2025-11"
+        },
+        {
+          "index": 95.4,
+          "low": 87.9,
+          "high": 120.0,
+          "passengers": 69277,
+          "observed": 91.9,
+          "month": 12,
+          "observed_month": "2025-12"
+        }
+      ]
+    },
+    {
+      "city": "Casablanca",
+      "airport": "CASABLANCA MOHAMED V",
+      "mae": 9.181189339012759,
+      "flat_mae": 18.277263699860594,
+      "seasonal_naive_mae": 8.709342096124503,
+      "points": [
+        {
+          "index": 103.0,
+          "low": 95.8,
+          "high": 108.5,
+          "passengers": 25269,
+          "observed": 108.5,
+          "month": 1,
+          "observed_month": "2026-01"
+        },
+        {
+          "index": 81.4,
+          "low": 73.0,
+          "high": 91.7,
+          "passengers": 15352,
+          "observed": 73.0,
+          "month": 2,
+          "observed_month": "2026-02"
+        },
+        {
+          "index": 74.9,
+          "low": 70.2,
+          "high": 96.2,
+          "passengers": 18367,
+          "observed": 78.8,
+          "month": 3,
+          "observed_month": "2026-03"
+        },
+        {
+          "index": 100.2,
+          "low": 94.9,
+          "high": 104.1,
+          "passengers": 22903,
+          "observed": 101.6,
+          "month": 4,
+          "observed_month": "2026-04"
+        },
+        {
+          "index": 95.4,
+          "low": 92.1,
+          "high": 103.6,
+          "passengers": 23115,
+          "observed": 99.2,
+          "month": 5,
+          "observed_month": "2026-05"
+        },
+        {
+          "index": 95.2,
+          "low": 93.4,
+          "high": 107.3,
+          "passengers": 21050,
+          "observed": 93.4,
+          "month": 6,
+          "observed_month": "2026-06"
+        },
+        {
+          "index": 120.5,
+          "low": 111.9,
+          "high": 121.9,
+          "passengers": 28228,
+          "observed": 121.2,
+          "month": 7,
+          "observed_month": "2026-07"
+        },
+        {
+          "index": 131.7,
+          "low": 107.0,
+          "high": 140.9,
+          "passengers": 32824,
+          "observed": 140.9,
+          "month": 8,
+          "observed_month": "2026-08"
+        },
+        {
+          "index": 112.5,
+          "low": 99.1,
+          "high": 122.5,
+          "passengers": 27614,
+          "observed": 122.5,
+          "month": 9,
+          "observed_month": "2026-09"
+        },
+        {
+          "index": 91.8,
+          "low": 75.9,
+          "high": 104.0,
+          "passengers": 17671,
+          "observed": 75.9,
+          "month": 10,
+          "observed_month": "2025-10"
+        },
+        {
+          "index": 79.7,
+          "low": 70.1,
+          "high": 85.3,
+          "passengers": 15797,
+          "observed": 70.1,
+          "month": 11,
+          "observed_month": "2025-11"
+        },
+        {
+          "index": 113.6,
+          "low": 111.2,
+          "high": 119.2,
+          "passengers": 26796,
+          "observed": 115.0,
+          "month": 12,
+          "observed_month": "2025-12"
+        }
+      ]
+    },
+    {
+      "city": "Marrakech",
+      "airport": "MARRAKESH",
+      "mae": 6.23212452802001,
+      "flat_mae": 8.536478446974881,
+      "seasonal_naive_mae": 5.8023452815464935,
+      "points": [
+        {
+          "index": 85.0,
+          "low": 79.4,
+          "high": 91.1,
+          "passengers": 111907,
+          "observed": 79.4,
+          "month": 1,
+          "observed_month": "2026-01"
+        },
+        {
+          "index": 110.4,
+          "low": 104.6,
+          "high": 117.2,
+          "passengers": 133253,
+          "observed": 104.6,
+          "month": 2,
+          "observed_month": "2026-02"
+        },
+        {
+          "index": 109.1,
+          "low": 107.3,
+          "high": 116.2,
+          "passengers": 155444,
+          "observed": 110.3,
+          "month": 3,
+          "observed_month": "2026-03"
+        },
+        {
+          "index": 112.7,
+          "low": 106.6,
+          "high": 118.3,
+          "passengers": 161383,
+          "observed": 118.3,
+          "month": 4,
+          "observed_month": "2026-04"
+        },
+        {
+          "index": 102.2,
+          "low": 98.4,
+          "high": 110.0,
+          "passengers": 140661,
+          "observed": 99.8,
+          "month": 5,
+          "observed_month": "2026-05"
+        },
+        {
+          "index": 95.4,
+          "low": 89.7,
+          "high": 104.3,
+          "passengers": 122319,
+          "observed": 89.7,
+          "month": 6,
+          "observed_month": "2026-06"
+        },
+        {
+          "index": 92.5,
+          "low": 86.6,
+          "high": 100.7,
+          "passengers": 127103,
+          "observed": 90.2,
+          "month": 7,
+          "observed_month": "2026-07"
+        },
+        {
+          "index": 96.9,
+          "low": 90.4,
+          "high": 99.7,
+          "passengers": 137261,
+          "observed": 97.4,
+          "month": 8,
+          "observed_month": "2026-08"
+        },
+        {
+          "index": 102.9,
+          "low": 82.6,
+          "high": 111.6,
+          "passengers": 135831,
+          "observed": 99.6,
+          "month": 9,
+          "observed_month": "2026-09"
+        },
+        {
+          "index": 95.7,
+          "low": 77.2,
+          "high": 110.9,
+          "passengers": 156356,
+          "observed": 110.9,
+          "month": 10,
+          "observed_month": "2025-10"
+        },
+        {
+          "index": 101.6,
+          "low": 88.7,
+          "high": 108.9,
+          "passengers": 146143,
+          "observed": 107.1,
+          "month": 11,
+          "observed_month": "2025-11"
+        },
+        {
+          "index": 95.7,
+          "low": 92.9,
+          "high": 100.3,
+          "passengers": 130963,
+          "observed": 92.9,
+          "month": 12,
+          "observed_month": "2025-12"
+        }
+      ]
+    },
+    {
+      "city": "Tanger",
+      "airport": "TANGIERS (IBN BATUTA)",
+      "mae": 6.755237486732175,
+      "flat_mae": 20.255901874931663,
+      "seasonal_naive_mae": 7.355044893357661,
+      "points": [
+        {
+          "index": 84.0,
+          "low": 77.9,
+          "high": 88.2,
+          "passengers": 10531,
+          "observed": 86.0,
+          "month": 1,
+          "observed_month": "2026-01"
+        },
+        {
+          "index": 80.8,
+          "low": 71.3,
+          "high": 95.7,
+          "passengers": 7884,
+          "observed": 71.3,
+          "month": 2,
+          "observed_month": "2026-02"
+        },
+        {
+          "index": 70.3,
+          "low": 68.0,
+          "high": 91.5,
+          "passengers": 8660,
+          "observed": 70.7,
+          "month": 3,
+          "observed_month": "2026-03"
+        },
+        {
+          "index": 110.2,
+          "low": 90.5,
+          "high": 114.3,
+          "passengers": 13375,
+          "observed": 112.9,
+          "month": 4,
+          "observed_month": "2026-04"
+        },
+        {
+          "index": 108.9,
+          "low": 97.3,
+          "high": 110.8,
+          "passengers": 13220,
+          "observed": 108.0,
+          "month": 5,
+          "observed_month": "2026-05"
+        },
+        {
+          "index": 113.5,
+          "low": 99.9,
+          "high": 118.5,
+          "passengers": 13641,
+          "observed": 115.2,
+          "month": 6,
+          "observed_month": "2026-06"
+        },
+        {
+          "index": 120.5,
+          "low": 114.5,
+          "high": 135.2,
+          "passengers": 15025,
+          "observed": 122.7,
+          "month": 7,
+          "observed_month": "2026-07"
+        },
+        {
+          "index": 143.0,
+          "low": 136.8,
+          "high": 154.1,
+          "passengers": 16743,
+          "observed": 136.8,
+          "month": 8,
+          "observed_month": "2026-08"
+        },
+        {
+          "index": 122.3,
+          "low": 110.8,
+          "high": 129.9,
+          "passengers": 14919,
+          "observed": 125.9,
+          "month": 9,
+          "observed_month": "2026-09"
+        },
+        {
+          "index": 86.5,
+          "low": 66.9,
+          "high": 97.3,
+          "passengers": 11647,
+          "observed": 95.1,
+          "month": 10,
+          "observed_month": "2025-10"
+        },
+        {
+          "index": 77.6,
+          "low": 68.7,
+          "high": 83.3,
+          "passengers": 9078,
+          "observed": 76.6,
+          "month": 11,
+          "observed_month": "2025-11"
+        },
+        {
+          "index": 82.6,
+          "low": 76.7,
+          "high": 86.0,
+          "passengers": 9620,
+          "observed": 78.6,
+          "month": 12,
+          "observed_month": "2025-12"
+        }
+      ]
+    },
+    {
+      "city": "F\u00e8s",
+      "airport": "FEZ",
+      "mae": 19.343140548564968,
+      "flat_mae": 19.274148274076186,
+      "seasonal_naive_mae": 25.782637344966286,
+      "points": [
+        {
+          "index": 100.7,
+          "low": 80.7,
+          "high": 123.0,
+          "passengers": 3621,
+          "observed": 80.7,
+          "month": 1,
+          "observed_month": "2026-01"
+        },
+        {
+          "index": 99.8,
+          "low": 80.4,
+          "high": 124.4,
+          "passengers": 3259,
+          "observed": 80.4,
+          "month": 2,
+          "observed_month": "2026-02"
+        },
+        {
+          "index": 109.1,
+          "low": 84.6,
+          "high": 122.9,
+          "passengers": 3798,
+          "observed": 84.6,
+          "month": 3,
+          "observed_month": "2026-03"
+        },
+        {
+          "index": 103.8,
+          "low": 93.9,
+          "high": 121.7,
+          "passengers": 5286,
+          "observed": 121.7,
+          "month": 4,
+          "observed_month": "2026-04"
+        },
+        {
+          "index": 108.1,
+          "low": 96.1,
+          "high": 117.0,
+          "passengers": 5251,
+          "observed": 117.0,
+          "month": 5,
+          "observed_month": "2026-05"
+        },
+        {
+          "index": 108.9,
+          "low": 101.4,
+          "high": 117.2,
+          "passengers": 5093,
+          "observed": 117.2,
+          "month": 6,
+          "observed_month": "2026-06"
+        },
+        {
+          "index": 99.7,
+          "low": 87.8,
+          "high": 111.1,
+          "passengers": 4775,
+          "observed": 106.4,
+          "month": 7,
+          "observed_month": "2026-07"
+        },
+        {
+          "index": 106.6,
+          "low": 86.1,
+          "high": 139.3,
+          "passengers": 6253,
+          "observed": 139.3,
+          "month": 8,
+          "observed_month": "2026-08"
+        },
+        {
+          "index": 104.3,
+          "low": 93.0,
+          "high": 114.1,
+          "passengers": 4955,
+          "observed": 114.1,
+          "month": 9,
+          "observed_month": "2026-09"
+        },
+        {
+          "index": 86.7,
+          "low": 68.6,
+          "high": 103.1,
+          "passengers": 3078,
+          "observed": 68.6,
+          "month": 10,
+          "observed_month": "2025-10"
+        },
+        {
+          "index": 91.4,
+          "low": 87.9,
+          "high": 95.3,
+          "passengers": 3952,
+          "observed": 91.0,
+          "month": 11,
+          "observed_month": "2025-11"
+        },
+        {
+          "index": 80.9,
+          "low": 79.2,
+          "high": 86.9,
+          "passengers": 3553,
+          "observed": 79.2,
+          "month": 12,
+          "observed_month": "2025-12"
+        }
+      ]
+    },
+    {
+      "city": "Rabat",
+      "airport": "RABAT",
+      "mae": 8.464198115234959,
+      "flat_mae": 8.536012027197929,
+      "seasonal_naive_mae": 23.444832454809347,
+      "points": [
+        {
+          "index": 89.3,
+          "low": 66.7,
+          "high": 102.0,
+          "passengers": 11573,
+          "observed": 102.0,
+          "month": 1,
+          "observed_month": "2026-01"
+        },
+        {
+          "index": 88.9,
+          "low": 69.2,
+          "high": 105.0,
+          "passengers": 9445,
+          "observed": 92.1,
+          "month": 2,
+          "observed_month": "2026-02"
+        },
+        {
+          "index": 80.6,
+          "low": 62.4,
+          "high": 93.3,
+          "passengers": 10589,
+          "observed": 93.3,
+          "month": 3,
+          "observed_month": "2026-03"
+        },
+        {
+          "index": 116.9,
+          "low": 102.3,
+          "high": 137.4,
+          "passengers": 12204,
+          "observed": 111.1,
+          "month": 4,
+          "observed_month": "2026-04"
+        },
+        {
+          "index": 112.2,
+          "low": 102.4,
+          "high": 130.3,
+          "passengers": 11724,
+          "observed": 103.3,
+          "month": 5,
+          "observed_month": "2026-05"
+        },
+        {
+          "index": 113.6,
+          "low": 97.0,
+          "high": 133.6,
+          "passengers": 11217,
+          "observed": 102.1,
+          "month": 6,
+          "observed_month": "2026-06"
+        },
+        {
+          "index": 114.0,
+          "low": 101.0,
+          "high": 131.5,
+          "passengers": 12415,
+          "observed": 109.4,
+          "month": 7,
+          "observed_month": "2026-07"
+        },
+        {
+          "index": 119.9,
+          "low": 109.7,
+          "high": 132.6,
+          "passengers": 13329,
+          "observed": 117.5,
+          "month": 8,
+          "observed_month": "2026-08"
+        },
+        {
+          "index": 109.9,
+          "low": 99.6,
+          "high": 124.5,
+          "passengers": 11619,
+          "observed": 105.8,
+          "month": 9,
+          "observed_month": "2026-09"
+        },
+        {
+          "index": 87.8,
+          "low": 77.8,
+          "high": 107.0,
+          "passengers": 9332,
+          "observed": 82.2,
+          "month": 10,
+          "observed_month": "2025-10"
+        },
+        {
+          "index": 84.5,
+          "low": 61.7,
+          "high": 130.1,
+          "passengers": 10219,
+          "observed": 93.1,
+          "month": 11,
+          "observed_month": "2025-11"
+        },
+        {
+          "index": 82.4,
+          "low": 72.1,
+          "high": 110.3,
+          "passengers": 9991,
+          "observed": 88.0,
+          "month": 12,
+          "observed_month": "2025-12"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+n_estimators: 200
+learning_rate: 0.04
+max_depth: 4
+objective: reg:squarederror
+n_jobs: 2

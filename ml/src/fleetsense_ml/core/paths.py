@@ -57,7 +57,12 @@ def artifacts_dir() -> Path:
 
 
 def task_artifacts(task: str) -> Path:
-    return artifacts_dir() / task
+    local = artifacts_dir() / task
+    # Only the read-only API container opts in. Trainers always write locally.
+    snapshot = os.environ.get("FLEETSENSE_SNAPSHOT")
+    if snapshot and not (local / "champion").is_dir():
+        return Path(snapshot) / task
+    return local
 
 
 def runs_dir(task: str) -> Path:

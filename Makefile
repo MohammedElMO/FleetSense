@@ -2,6 +2,7 @@
 # Everything Python runs through uv; everything also runs in Docker.
 
 UV        ?= uv
+.PHONY: train-turin
 SUBMODELS ?=
 TRIALS    ?=
 RUN       ?=
@@ -10,11 +11,38 @@ SUBMODEL  ?=
 # Extra args forwarded to training (subset of submodels / tuning budget).
 TRAIN_ARGS := $(if $(SUBMODELS),--submodels $(SUBMODELS)) $(if $(TRIALS),--trials $(TRIALS))
 
+.DEFAULT_GOAL := setup
+.PHONY: train-inflation
+train-inflation:
+	docker compose run --build --rm --no-deps trainer python -m fleetsense_ml.tasks.inflation.train
+
 .PHONY: setup data train promote api front gen-api test lint up down
 
 setup:            ## Install everything (uv sync + frontend install)
 	$(UV) sync --directory ml --all-groups
 	cd frontend && pnpm install
+
+.PHONY: rental-data turo-mad train-rental rental-options demand-data demand
+train-turin:      ## Isolated hourly car-sharing study, CPU-only XGBoost
+	$(UV) run --directory ml --with xgboost-cpu==3.0.4 python -m fleetsense_ml.tasks.turin.train
+
+demand-data:      ## Cache public CAA route tables
+	$(UV) run --directory ml python -m fleetsense_ml.tasks.demand.download
+
+demand: demand-data  ## Build and backtest the monthly travel index
+	$(UV) run --directory ml python -m fleetsense_ml.tasks.demand.forecast
+
+rental-options:   ## Add vehicle and location choices to a previously trained rental champion
+	$(UV) run --directory ml python -m fleetsense_ml.tasks.rental.options
+
+train-rental:     ## Train historical US rental estimators from make turo-mad
+	$(UV) run --directory ml python -m fleetsense_ml.tasks.rental.train
+
+turo-mad:         ## Convert Turo alone to MAD at the catalog rate
+	$(UV) run --directory ml python -m fleetsense_ml.data.rental --turo-only
+
+rental-data:      ## Prepare separate Getaround, Turo and TipCar research tables
+	$(UV) run --directory ml python -m fleetsense_ml.data.rental
 
 data:             ## All car sources: download if missing -> clean -> merged Parquet
 	$(UV) run --directory ml python -m fleetsense_ml.data.sources.merged.prepare

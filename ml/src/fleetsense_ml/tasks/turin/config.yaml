@@ -1,0 +1,6 @@
+timezone: Europe/Rome
+folds: 5
+validation_hours: 72
+calibration_days: 7
+test_days: 14
+coverage: 0.90

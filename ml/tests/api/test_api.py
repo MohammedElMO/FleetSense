@@ -65,6 +65,24 @@ def empty_client(tmp_path, monkeypatch):
         yield c
 
 
+def test_depreciation(client, empty_client):
+    url = "/api/ai/depreciation/predict"
+    car = dict(VALID_CAR, years_ahead=2, km_per_year=30000, purchase_price=150000)
+    assert empty_client.post(url, json=car).status_code == 503
+    assert client.post(url, json=dict(car, years_ahead=0)).status_code == 422
+    response = client.post(url, json=car)
+    assert response.status_code == 200
+    scenarios = response.json()
+    assert [row["annual_km"] for row in scenarios] == [30000, 15000, 50000]
+    for row in scenarios:
+        first, _, last = row["estimate"]["curve"]
+        loss = first["value"] - last["value"]
+        assert row["monthly_loss"] == pytest.approx(loss / 24)
+        assert row["loss_per_km"] == pytest.approx(loss / (2 * row["annual_km"]))
+        assert row["purchase_gap"] == 150000 - last["value"]
+        assert last["low"] <= last["value"] <= last["high"]
+
+
 def test_health(client):
     body = client.get("/api/ai/health").json()
     assert body["status"] == "ok"
