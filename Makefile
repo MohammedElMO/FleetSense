@@ -2,6 +2,16 @@
 # Everything Python runs through uv; everything also runs in Docker.
 
 UV        ?= uv
+
+# nvm installs node lazily through shell functions that `make` (which runs
+# recipes with /bin/sh) never loads, so frontend targets fail with
+# "node: not found". Put the newest installed nvm node — it also bundles pnpm —
+# on PATH. No-op when nvm is absent (e.g. a system-wide node install).
+NVM_NODE_BIN := $(shell ls -d $(HOME)/.nvm/versions/node/*/bin 2>/dev/null | sort -V | tail -1)
+ifneq ($(NVM_NODE_BIN),)
+export PATH := $(NVM_NODE_BIN):$(PATH)
+endif
+
 .PHONY: train-turin
 SUBMODELS ?=
 TRIALS    ?=
@@ -54,7 +64,7 @@ promote:          ## Manual champion choice: make promote RUN=<id> SUBMODEL=<nam
 	$(UV) run --directory ml python -m fleetsense_ml.tasks.resale.promote --run $(RUN) --submodel $(SUBMODEL)
 
 api:              ## FastAPI dev server on :8000
-	$(UV) run --directory ml uvicorn fleetsense_api.main:app --reload --port 8000
+	FLEETSENSE_SNAPSHOT=$(CURDIR)/release/models $(UV) run --directory ml uvicorn fleetsense_api.main:app --reload --port 8000
 
 front:            ## Next.js dev server on :3000
 	cd frontend && pnpm dev
