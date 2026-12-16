@@ -7,7 +7,13 @@ import type { paths } from "./schema";
  * baseUrl "" = same origin: calls go through the Next.js proxy
  * (src/app/api/[...path]/route.ts), never directly to the Python API.
  */
-export const api = createClient<paths>({ baseUrl: "" });
+import { sessionFetch } from "../session";
+
+export const api = createClient<paths>({
+  baseUrl: "",
+  headers: { "X-FleetSense": "1" },
+  fetch: sessionFetch,
+});
 
 export async function unwrap<T>(promise: Promise<{ data?: T; error?: unknown }>): Promise<T> {
   const { data, error } = await promise;

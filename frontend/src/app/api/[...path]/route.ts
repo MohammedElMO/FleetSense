@@ -31,6 +31,10 @@ async function proxy(req: NextRequest, ctx: { params: Promise<{ path: string[] }
   });
 
   const hasBody = req.method !== "GET" && req.method !== "HEAD";
+  if (hasBody && path.at(-1) === "photo") {
+    const size = Number(req.headers.get("content-length"));
+    if (!size || size > 5242880) return new NextResponse(null, { status: 413 });
+  }
   let upstream: Response;
   try {
     upstream = await fetch(url, {
@@ -53,6 +57,8 @@ async function proxy(req: NextRequest, ctx: { params: Promise<{ path: string[] }
 
   const body = await upstream.arrayBuffer();
   const responseHeaders = new Headers();
+  responseHeaders.set("cache-control", "no-store");
+  for (const cookie of upstream.headers.getSetCookie()) responseHeaders.append("set-cookie", cookie);
   const contentType = upstream.headers.get("content-type");
   if (contentType) responseHeaders.set("content-type", contentType);
   return new NextResponse(body, { status: upstream.status, headers: responseHeaders });

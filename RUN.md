@@ -1,6 +1,6 @@
 # Run FleetSense locally
 
-This guide covers the seven features in this checkout. The demo includes trained models, the optimizer shortlist and forecasts. You can run it without a local Python or Node.js installation, an `.env` file, dataset imports or model training.
+This checkout includes the rental workspace and seven AI features with packaged models. Docker supplies Python, Java, PostgreSQL and Node.js.
 
 ## 1. Check prerequisites
 
@@ -12,7 +12,7 @@ docker info
 docker compose version
 ```
 
-The first build needs internet access. Keep ports 3000, 8080 and 8000 available.
+The first build needs internet access. Keep ports 3000, 8080, 8025 and 8000 available.
 PostgreSQL 16 runs on the internal Docker network. An existing server on port
 5432 can keep running. See [database configuration](backend/README.md) for
 external PostgreSQL, migrations, backups and deployment.
@@ -22,7 +22,7 @@ external PostgreSQL, migrations, backups and deployment.
 For a **new checkout**, run the following commands from the folder where you keep projects.
 
 ```sh
-git clone --branch feat/backend-postgresql https://github.com/MohammedElMO/FleetSense.git
+git clone --branch feat/auth-security https://github.com/MohammedElMO/FleetSense.git
 cd FleetSense
 ```
 
@@ -30,22 +30,28 @@ For an **existing clone**, open the repository folder and save any local edits b
 
 ```sh
 git fetch origin
-git switch feat/backend-postgresql
+git switch feat/auth-security
 git pull --ff-only
 ```
 
 ## 3. Start the app
 
-Run these commands in the folder containing `docker-compose.yml`.
+Before first startup, add `ADMIN_EMAIL` and `ADMIN_PASSWORD` to the private root `.env` file beside `docker-compose.yml`. Use a fresh email and a unique random password of 16–72 ASCII characters. Never commit this file. These values create the first administrator only. Changing them later does not reset credentials. Save them securely. You can remove the two settings after bootstrap.
 
 ```sh
 docker compose up -d --build --wait
 docker compose ps
 ```
 
-Check all four services with `docker compose ps`. Open [Spring Boot and database health](http://localhost:3000/api/health) and look for `UP`. The services are `postgres`, `ml-api`, `backend` and `frontend`.
+Check all five services with `docker compose ps`. Open [Spring Boot and database health](http://localhost:3000/api/health) and look for `UP`. The services are `postgres`, `ml-api`, `backend`, `mailpit` and `frontend`.
 
-**Open [FleetSense](http://localhost:3000/lab)** in your browser. To check the connection to the Python service, open [API health](http://localhost:3000/api/ai/health).
+**Open [FleetSense](http://localhost:3000)** and try the following workflow.
+
+1. Register an agency with its city. Sign in as the administrator and approve the agency.
+2. Sign in as the agency, add a vehicle with a daily MAD rate and open [AI Intelligence](http://localhost:3000/lab). Only administrators and approved agencies can access the AI gateway.
+3. Register a customer. Copy the code from [Mailpit](http://localhost:8025) into Verify email within 24 hours. This local test inbox captures all outgoing mail.
+4. Sign in as the customer and choose pickup and return dates. Reserve the vehicle and check My reservations. Customers can cancel before the pickup day.
+5. The agency can also reserve for a verified customer using their email. Check out a confirmed rental during its rental period and mark it returned. Archiving a vehicle preserves its history and requires no outstanding future or current bookings.
 
 | Feature | What to try |
 | --- | --- |
@@ -85,3 +91,14 @@ docker compose logs --tail=80 postgres ml-api backend frontend
 ```
 
 See the [release notes](release/README.md) for dataset sources, evaluation reports and optional retraining instructions.
+
+## Vehicle photos
+
+After saving a vehicle, select **Add photo** on its card. Add up to six photos, one at a time. Each JPEG or PNG can be up to 5 MiB and 20 megapixels. FleetSense stores resized JPEGs in PostgreSQL. Select a thumbnail before replacing or removing that photo. Archiving a car hides its photos from customers. Use photos you have permission to publish and avoid visible personal details.
+
+## Agency inventory
+
+- Choose a brand and model from the Moroccan resale catalog. Select fuel, transmission and category. Enter seats and doors. Purchase cost and date are optional and hidden from customers. Older vehicles need these required details when edited.
+- Use the ordinary plate pattern 45821-ب-6. The form allows a Latin letter for keyboard convenience. It checks the structure only. It does not verify issuance, special plates or regional codes.
+- Try a 2017 automatic Toyota Corolla in Casablanca to test **Apply AI rate**. Exact matching uses brand, model, model year and transmission. The model uses its own historical vehicle class. Newer cars such as a 2024 Logan get a labeled city median where available. Choose a comparison city if needed. The agency always controls the final rate.
+- Clear the date filter to see all vehicles. A booking in its pickup period is Reserved until checkout, then Rented until marked returned. Start maintenance blocks bookings until End maintenance. Resolve outstanding bookings before starting maintenance or archiving. Restore an archived vehicle to list it again.
