@@ -4,6 +4,10 @@
 
 > Notre point de départ est une décision d’achat. Une voiture peu chère peut coûter cher à entretenir ou perdre rapidement de sa valeur. Nous estimons donc ce qu’elle peut rapporter, ce qu’elle coûte et sa valeur à la revente. Ensuite, nous comparons plusieurs combinaisons de véhicules sous un même budget. La plateforme de location permet de montrer comment une agence utiliserait ces résultats.
 
+**Accès rapide** · [Préparation](#avant-la-séance) · [Répartition des rôles](#déroulé-de-10-minutes-à-trois-voix) · [Discours détaillé](#discours) · [Questions techniques](#questions-techniques)
+
+Le début de ce fichier sert de fiche de révision. La seconde partie contient neuf diapositives minutées. Les citations sont à prononcer et les tableaux servent de support visuel ou de réponse aux questions.
+
 ## Avant la séance
 
 Pour une copie locale existante, sauvegardez vos modifications puis exécutez ces commandes depuis le dépôt.
@@ -98,3 +102,181 @@ Sources internes du tableau et des hypothèses dans le [protocole](docs/reports/
 **Comment fonctionne l’application ?** Next.js transmet les requêtes à Spring Boot. Spring gère les rôles et les opérations dans PostgreSQL 16, puis relaie les appels IA vers FastAPI. L’entraînement est hors ligne. La réservation, les contrats PDF, les inspections, les cautions et le paiement simulé illustrent l’utilisation opérationnelle. Les écrans **Perspectives** et **Investissement** montrent l’aide à la décision.
 
 **Conclusion orale** — « L’intérêt du système est de montrer quelle combinaison choisir avec un budget donné et quelles hypothèses pourraient changer cette décision. Notre prochaine étape scientifique est de tester cette recommandation sur des données réelles d’exploitation. »
+
+<a id="discours"></a>
+
+## Fiches orales pour les diapositives
+
+Les citations sont des propositions de discours. Les notes qui suivent servent à répondre aux questions. En dix minutes, montrez trois écrans en direct et gardez les autres en réserve. Si le professeur demande le résultat immédiatement, commencez par la diapositive 8 puis expliquez comment vous l’avez obtenu.
+
+### Diapositive 1 · La décision à prendre · 40 secondes
+
+**Intervenant 1 · À afficher** — Casablanca, 1 000 000 MAD, un an, sept voitures au maximum.
+
+> Bonjour Monsieur. Imaginons que nous dirigeons une agence à Casablanca. Nous disposons d’un million de dirhams. Acheter les voitures les moins chères permet de constituer une flotte, mais quel bénéfice restera-t-il après l’entretien et la perte de valeur ? Nous allons comparer quatre manières d’utiliser ce budget et montrer ce qui peut faire changer la recommandation.
+
+Distinguer dès le départ la question du client, « Quelle voiture louer ? », de celle de l’investisseur, « Quelles voitures acheter ? ». La deuxième guide notre recherche. Limiter la visite de la page d’accueil à quelques secondes.
+
+### Diapositive 2 · Construire une base marocaine · 1 min 20
+
+| Source | Lignes brutes | Lignes retenues | Apport et limite |
+|---|---:|---:|---|
+| MUCars 2024 | 101 896 | 63 521 | Base principale du marché marocain de l’occasion |
+| Avito 2025 | 22 842 | 11 843 | Diversité des modèles, ville indisponible |
+| Avito 2026 | 12 862 | 12 178 | Prix plus récents et information géographique |
+| Ensemble | 137 600 | 87 542 | Observations d’annonces à différentes périodes |
+
+> Nous avons réuni trois sources marocaines. Nous harmonisons les noms des marques et des modèles, éliminons les observations inutilisables et recherchons les doublons. Lorsque le kilométrage est donné sous forme d’intervalle, nous prenons son milieu. Nous conservons ainsi 87 542 annonces. Une annonce indique ce que le vendeur demande. Pour connaître le montant réellement payé, il faudrait les transactions.
+
+**Pourquoi conserver plusieurs années ?** Elles diversifient les véhicules observés. Elles introduisent aussi des différences de prix et de composition du marché. Pour calculer l’âge pendant l’apprentissage, nous utilisons l’année de l’annonce. Une voiture de 2019 affichée en 2024 avait cinq ans à cette date.
+
+**Transition vers l’intervenant 2** — « Une fois les annonces harmonisées, comment vérifier si un modèle estime correctement le prix d’un véhicule qu’il n’a pas vu ? »
+
+### Diapositive 3 · Expérience de revente · 1 min 20
+
+Afficher le tableau des cinq méthodes plus haut. Ouvrir la page Revente et choisir dans les listes une configuration disponible. Garder le même véhicule pour la dépréciation.
+
+> Notre première référence est une médiane de prix pour des véhicules comparables. Nous testons ensuite une régression linéaire régularisée, une forêt aléatoire et deux méthodes de boosting. Pour les départager, nous privilégions la MAE. Une erreur exprimée en dirhams est directement interprétable par l’agence. Sur le test historique, LightGBM réduit l’erreur moyenne de 2 507 MAD par rapport à la médiane.
+
+- **Apprentissage** — 61 279 lignes pour ajuster les modèles. La comparaison historique utilise une validation croisée à cinq plis avec un budget de recherche comparable.
+- **Calibration** — 13 131 lignes séparées servent à mesurer les écarts entre prédictions et observations afin de construire des intervalles.
+- **Test** — 13 132 lignes réservées à l’évaluation finale. Les résultats du tableau concernent ce découpage historique.
+- **Généralisation** — En validation groupée par modèle automobile, CatBoost obtient une MAE de 36 531 MAD contre 46 072 pour LightGBM. Le cas d’un modèle inédit est plus difficile que celui d’un exemplaire supplémentaire d’un modèle connu.
+
+**Si le professeur demande la significativité** — Le rapport historique indique un test de Friedman avec p ≈ 0,000668. Ce test global examine si les méthodes ont des performances comparables sur les plis. Il ne suffit pas pour conclure que l’écart de 234 MAD entre LightGBM et CatBoost est significatif. Les plis partagent aussi une partie des données d’apprentissage.
+
+**Si l’écran affiche un autre chiffre** — Le run livré dans Git donne une MAE de 28 360 MAD, une MAPE de 22,91 % et un R² de 0,596. Sa comparaison ne contient que LightGBM. Vérifier le run chargé avant de citer une métrique. Un R² de 0,596 ne signifie pas « 59,6 % des véhicules correctement prédits ».
+
+### Diapositive 4 · Dépréciation et incertitude · 50 secondes
+
+> Pour estimer la perte de valeur, nous faisons évoluer l’âge et le kilométrage du même véhicule. Nous observons ensuite la différence entre sa valeur actuelle estimée et sa valeur future projetée. Ces points de courbe permettent de tester plusieurs durées de détention.
+
+**Exemple pédagogique, distinct des sorties du modèle.** Un véhicule vaut aujourd’hui 150 000 MAD. Sa valeur projetée dans trois ans est de 105 000 MAD. La perte totale serait de 45 000 MAD, soit 30 % de la valeur initiale. La moyenne arithmétique de 15 000 MAD par an ne suppose pas que la courbe réelle soit linéaire.
+
+**Comment lire l’intervalle ?** Sur le test historique, 89,5 % des prix observés se situaient dans les intervalles visant 90 % de couverture. Cette propriété s’évalue sur un ensemble de cas comparables. Un changement du marché ou un horizon de cinq ans peut détériorer la couverture. Nous ne disposons pas de cinq années de reventes observées pour chaque véhicule.
+
+### Diapositive 5 · Tarif et demande · 50 secondes
+
+> Nous distinguons le prix d’une journée et le nombre de journées effectivement louées. Pour le prix, nous utilisons un facteur relatif appris sur Turo puis une médiane marocaine. Pour la saisonnalité, nous étudions les variations du trafic aérien. Les deux composantes ont des limites différentes.
+
+**Tarif.** Le modèle CatBoost distribué utilise 30 784 observations américaines, réparties en 21 548 pour l’apprentissage, 4 618 pour la calibration et 4 618 pour le test. Le taux de conversion enregistré est de 10,2075 MAD par dollar au 11 décembre 2026. La conversion change l’unité monétaire. L’adaptation au marché local vient de l’ancrage sur les médianes de TipCar.
+
+- Facteur véhicule = prédiction américaine convertie / référence de 671,411 MAD.
+- Tarif indicatif local = facteur véhicule × médiane de la ville.
+- Exemple fictif avec un facteur de 1,20 et une médiane de 350 MAD. Le tarif proposé serait de 420 MAD par jour.
+- Sur le test américain, la MAE est de 355,62 MAD par jour et la MAPE de 32,95 %. Ces erreurs ne mesurent pas la précision au Maroc. Les intervalles transférés au Maroc restent indicatifs.
+- Dans la démo, lire à voix haute la source du prix. « Médiane de ville » signifie que le tarif est collectif. Les 120 voitures importées ont toutes reçu une référence médiane initiale.
+
+**Demande.** Les 48 fichiers mensuels UK CAA couvrent octobre 2022 à septembre 2026. On divise les passagers par le nombre de jours du mois, on normalise chaque cycle octobre–septembre autour de 100, puis on moyenne les mois correspondants de trois cycles. Le profil 2027 utilise les données d’octobre 2023 à septembre 2026.
+
+| Ville | Erreur moyenne de l’indice saisonnier | Année précédente | Indice constant à 100 |
+|---|---:|---:|---:|
+| Agadir | 8,52 | 10,09 | 5,59 |
+| Casablanca | 9,18 | 8,71 | 18,28 |
+| Marrakech | 6,23 | 5,80 | 8,54 |
+| Tanger | 6,76 | 7,36 | 20,26 |
+| Fès | 19,34 | 25,78 | 19,27 |
+| Rabat | 8,46 | 23,44 | 8,54 |
+
+Les erreurs sont exprimées en points d’indice sur octobre 2025 à septembre 2026. Une valeur plus faible est préférable. La moyenne saisonnière arrive en tête à Tanger et Rabat. À Agadir et Fès, la référence constante fait mieux. **Perspectives** y neutralise l’ajustement saisonnier. Un seul cycle de test fournit une première indication de stabilité.
+
+**Transition vers l’intervenant 3** — « Nous savons maintenant estimer une valeur et proposer un tarif. Comment transformer ces informations en une décision d’investissement ? »
+
+### Diapositive 6 · Rentabilité d’une voiture · 1 minute
+
+> Prenons un exemple simplifié pour distinguer chiffre d’affaires, trésorerie d’exploitation et bénéfice économique. Un véhicule peut encaisser beaucoup de loyers et perdre en même temps une partie importante de sa valeur.
+
+| Exemple annuel fictif hors impôts et financement | Calcul | Résultat |
+|---|---|---:|
+| Capital initial | Prix d’achat | 150 000 MAD |
+| Chiffre d’affaires | 350 MAD × 240 jours | 84 000 MAD |
+| Charges variables | 25 MAD × 240 jours | 6 000 MAD |
+| Entretien et autres charges fixes | 4 000 + 11 000 | 15 000 MAD |
+| Solde d’exploitation | 84 000 − 6 000 − 15 000 | 63 000 MAD |
+| Dépréciation sur un an | 150 000 − 135 000 | 15 000 MAD |
+| Bénéfice économique | 63 000 − 15 000 | **48 000 MAD** |
+| ROI annuel simple | 48 000 / 150 000 | **32 %** |
+
+Le seuil de rentabilité de cet exemple est de 30 000 / (350 − 25), soit **93 jours entiers** en arrondissant au-dessus. On ne soustrait pas simultanément le prix d’achat complet et la dépréciation dans ce calcul annuel. Pour une analyse de trésorerie sur la durée de détention, on comptabiliserait l’achat au départ et l’encaissement de la revente à la fin.
+
+**Rôle du HCP.** Le montant initial d’entretien reste une hypothèse de l’agence. L’indice permet de faire évoluer ce budget. Après comparaison sur 15 fenêtres temporelles croissantes, la régression Ridge mutualisée a été retenue pour plusieurs postes et les prix constants pour les services. Sur le contrôle séparé à un an, la prévision améliore strictement la référence constante pour le carburant uniquement. Son erreur reste élevée, à 21,77 points contre 23,40. Conserver le scénario à prix constants pour comparer.
+
+### Diapositive 7 · Risque et choix des quantités · 1 min 20
+
+> Au lieu de supposer que chaque voiture sera louée exactement 240 jours, nous simulons plusieurs situations. Ensuite, le solveur choisit des quantités entières compatibles avec le budget, le nombre maximal de voitures et le rendement exigé.
+
+**Monte Carlo, dans le benchmark annuel**
+
+1. Pour chaque configuration, générer 10 000 scénarios avec une graine de 2026 pour rendre les comparaisons reproductibles.
+2. Tirer les jours loués selon une loi triangulaire de minimum 150, mode 240 et maximum 300. Le mode est la valeur la plus probable. La moyenne théorique vaut (150 + 240 + 300) / 3 = 230 jours avant arrondi.
+3. Faire varier le tarif entre 75 % et 125 % du tarif central. Dans ce modèle, les tirages du tarif et des jours sont indépendants. Les imprévus vont de 0 à 6 000 MAD avec un mode nul.
+4. Échantillonner ensemble les variations historiques des catégories de coûts afin de préserver une partie de leur évolution commune. Dans le benchmark, le budget d’entretien de base est de 4 000 MAD et les frais fixes sont de 11 000 MAD par voiture. Le coût variable additionnel est nul, contrairement à l’exemple pédagogique précédent.
+5. Calculer le bénéfice de chaque scénario. Pour illustrer la probabilité de perte, 300 résultats négatifs sur 10 000 donneraient 3 %. Cette fréquence dépend des hypothèses.
+
+**MILP, en termes simples.** Pour chaque modèle i, le solveur choisit une quantité entière xᵢ. Le prix d’achat est Cᵢ, le bénéfice simulé moyen μᵢ et la moyenne des 500 résultats les plus faibles Tᵢ. Le paramètre α vaut 0 pour le scénario standard et 0,25 pour le prudent.
+
+| Élément | Formulation dans l’expérience à Casablanca |
+|---|---|
+| Objectif | Maximiser Σ xᵢ × [(1 − α) × μᵢ + α × Tᵢ] |
+| Capital | Σ xᵢ × Cᵢ ≤ 1 000 000 MAD |
+| Taille | Σ xᵢ ≤ 7 |
+| Disponibilité | xᵢ entier compris entre 0 et 3 |
+| Rendement moyen de la flotte | Σ xᵢ × μᵢ ≥ 0,15 × Σ xᵢ × Cᵢ |
+
+Le score prudent pénalise les mauvais scénarios de chaque configuration. Il ne calcule pas directement le risque extrême conjoint de la flotte. Le solveur peut conserver du budget ou renoncer à acheter. Un rendement minimal moyen ne garantit pas ce rendement dans chaque scénario.
+
+### Diapositive 8 · Démonstration et comparaison · 1 min 40
+
+**Manipulation à répéter avant de parler.** Ouvrir le [laboratoire de sélection](http://localhost:3000/lab/optimizer), choisir Casablanca et une année, supprimer les filtres et conserver les véhicules avec médiane. Vérifier les paramètres de la diapositive 7. Ne pas utiliser le catalogue à 75 options pour reproduire le tableau à 30. Si la sortie diffère, montrer le [résultat enregistré](docs/reports/benchmark_fleet.json) et indiquer la configuration utilisée.
+
+> À budget identique, l’ordre dans lequel on choisit les voitures peut changer le résultat. Le classement par rendement individuel donne 435 410 MAD de bénéfice annuel simulé. L’optimisation simultanée donne 476 319 MAD. Elle choisit trois Logan, trois Dokker et un Evoque. Il reste 37 000 MAD sur le budget initial.
+
+Le gain simulé de 40 909 MAD représente environ **9,4 %** du bénéfice de la stratégie par ROI. Le MILP engage aussi **184 500 MAD de capital supplémentaire**. On compare ici les bénéfices sous un même plafond. Pour comparer l’efficacité par dirham investi, le ROI de la stratégie simple vaut environ 55,9 % et celui du MILP environ 49,5 %. Ce classement inversé est cohérent avec l’objectif choisi.
+
+| Changement de scénario avec réoptimisation | Bénéfice moyen simulé | Lecture |
+|---|---:|---|
+| Référence, 30 configurations | 476 319 MAD | Les tarifs médians sont admis |
+| Uniquement les six configurations avec tarif apparié | 313 705 MAD | Les stratégies par ROI et bénéfice individuel égalent le MILP |
+| Plancher de dépréciation de 10 % | 411 159 MAD | Le résultat dépend des faibles pertes de valeur estimées |
+| Durée centrale de 180 jours | 309 387 MAD | Moins de jours loués réduisent les recettes |
+| Plancher de 10 % et durée centrale de 180 jours | 244 227 MAD | Environ 49 % de moins que la référence |
+
+**Point essentiel à défendre.** Dans la solution de référence, une seule unité sur sept dispose d’un tarif apparié. Les pertes de valeur annuelles calculées par unité sont de 0 MAD pour la Logan et de 280 MAD pour le Dokker. Ces valeurs très faibles justifient le test de sensibilité. Le plancher de 10 % est une hypothèse de stress, pas une mesure du marché.
+
+### Diapositive 9 · Conclusion et validation future · 1 minute
+
+> Notre expérience montre que la sélection conjointe peut améliorer le bénéfice simulé par rapport à un simple classement, dans certaines configurations. Elle montre aussi que le résultat dépend beaucoup des jours loués et de la dépréciation. Pour mesurer l’utilité réelle, la prochaine étape sera de confronter nos décisions aux comptes de plusieurs agences marocaines.
+
+**Protocole proposé pour la suite, encore à réaliser**
+
+1. Constituer un historique anonymisé par véhicule et par mois, y compris les mois sans location. Relever prix d’achat, journées disponibles, journées louées, recettes nettes, immobilisations, coûts et prix de revente.
+2. Séparer les périodes dans l’ordre chronologique. Calculer la recommandation uniquement avec les données connues au moment de l’achat.
+3. Comparer les méthodes sur les mêmes véhicules admissibles et les mêmes contraintes. Utiliser des scénarios d’évaluation indépendants des scénarios de sélection.
+4. Rapporter bénéfice, capital investi, ROI, fréquence de perte et incertitude par ville. Documenter le biais lié aux voitures que les agences n’ont jamais achetées et dont les gains restent inconnus.
+
+<a id="questions-techniques"></a>
+
+## Aide-mémoire pour les questions techniques
+
+| Si le professeur demande… | Réponse courte |
+|---|---|
+| Pourquoi 87 542 lignes mais seulement 61 279 pour apprendre ? | On réserve deux ensembles pour calibrer les intervalles puis évaluer le modèle sans réutiliser les exemples d’apprentissage. |
+| Pourquoi pas uniquement des données marocaines ? | Les annonces et indices locaux sont disponibles. Les tarifs détaillés et historiques de réservation manquent. Turo et UK CAA apportent deux informations indirectes dont nous évaluons séparément les limites. |
+| Est-ce que tout est de l’IA ? | Nous combinons apprentissage supervisé, prévision statistique, calcul économique, simulation et optimisation. Chaque étape répond à une question différente. |
+| La demande alimente-t-elle directement le solveur ? | Dans l’expérience publiée, le nombre de jours est paramétré. L’indice saisonnier est exploité séparément dans Perspectives. |
+| D’où vient l’occupation affichée dans Perspectives ? | Le tableau utilise les jours de location terminés sur la période observée lorsque trois locations et 90 jours d’historique sont disponibles. Sinon, il utilise une hypothèse modifiable de 60 % par défaut. |
+| Pourquoi 10 000 simulations ? | C’est un choix de calcul reproductible. Il faut tester la stabilité avec plusieurs graines et tailles de simulation avant de conclure à la convergence. |
+| Le cas prudent est-il meilleur ? | Les résultats moyens des deux variantes coïncident sur les quatre budgets étudiés. Nous n’avons pas démontré d’avantage supplémentaire dans cette expérience. |
+| Le modèle se réentraîne-t-il lors d’une réservation ? | Les modèles sont entraînés hors ligne. La réservation alimente PostgreSQL et les indicateurs opérationnels. Aucun entraînement automatique n’est déclenché. |
+| Pourquoi ne pas maximiser le ROI directement ? | L’agence vise le bénéfice total sous un budget et impose un ROI minimal. Maximiser un ratio pourrait privilégier une petite flotte laissant une grande partie du capital inutilisée. |
+| Quelle affirmation peut-on défendre aujourd’hui ? | Nous avons une méthode reproductible et des résultats simulés. Le gain financier réellement observé dans des agences reste à mesurer. |
+
+### Où retrouver les preuves pendant la discussion
+
+- [Revente et comparaison historique](docs/reports/feature-1-resale.md) et [mesures du modèle distribué](release/models/resale/runs/20261213T234656Z-nogit/comparison.json).
+- [Rapport de tarification](docs/reports/feature-3-rental.md) et [fiche du modèle CatBoost livré](release/models/rental/champion/model_card.json).
+- [Prévision de la saisonnalité](docs/reports/feature-4-demand.md) et [validation des coûts](docs/reports/feature-5-profitability.md).
+- [Simulation du risque](docs/reports/feature-6-risk.md), [code de simulation](ml/src/fleetsense_ml/tasks/risk/simulate.py) et [solveur MILP](ml/src/fleetsense_ml/tasks/optimizer/solve.py).
+- [Protocole, références scientifiques et commande de reproduction](docs/reports/FleetSense-protocole.md), [comparaisons enregistrées](docs/reports/benchmark_fleet.json) et [synthèse de deux pages](docs/reports/FleetSense-synthese.pdf).
+
+**Dernière vérification avant d’entrer en salle** — Garder ouverts les écrans Revente, Dépréciation et Fleet Optimizer, puis le PDF et le tableau des résultats en secours. Choisir une seule personne pour manipuler le navigateur. Si le temps est réduit à trois minutes, utiliser les diapositives 1, 8 et 9.
