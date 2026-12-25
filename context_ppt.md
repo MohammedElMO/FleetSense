@@ -4,9 +4,32 @@
 
 > Notre point de départ est une décision d’achat. Une voiture peu chère peut coûter cher à entretenir ou perdre rapidement de sa valeur. Nous estimons donc ce qu’elle peut rapporter, ce qu’elle coûte et sa valeur à la revente. Ensuite, nous comparons plusieurs combinaisons de véhicules sous un même budget. La plateforme de location permet de montrer comment une agence utiliserait ces résultats.
 
-**Accès rapide** · [Préparation](#avant-la-séance) · [Répartition des rôles](#déroulé-de-10-minutes-à-trois-voix) · [Discours détaillé](#discours) · [Questions techniques](#questions-techniques)
+**Accès rapide** · [Préparation](#avant-la-séance) · [Répartition des rôles](#déroulé-de-10-minutes-à-trois-voix) · [Discours détaillé](#discours) · [Questions techniques](#questions-techniques) · [Démo pas à pas](#demo) · [Architecture](#architecture) · [Dépannage](#secours)
 
 Le début de ce fichier sert de fiche de révision. La seconde partie contient neuf diapositives minutées. Les citations sont à prononcer et les tableaux servent de support visuel ou de réponse aux questions.
+
+## À lire par toute l’équipe en une minute
+
+**Résultat à retenir.** Pour le scénario de référence à Casablanca, le solveur propose trois Dacia Logan, trois Dacia Dokker et un Range Rover Evoque. Sur un budget d’un million de dirhams, il engage 963 000 MAD. Le bénéfice annuel moyen simulé avant impôt atteint 476 319 MAD. La meilleure stratégie simple atteint 435 410 MAD avec moins de capital. Si l’activité ralentit et que la perte de valeur augmente, la solution réoptimisée descend à 244 227 MAD. Cette sensibilité est un résultat important de l’étude.
+
+| Demande du professeur | Ce que nous pouvons montrer | Ce qui reste à vérifier |
+|---|---|---|
+| Estimer la valeur de revente | Comparaison de cinq méthodes, intervalle et courbe sur cinq ans | Prix de transaction et reventes successives d’un même véhicule |
+| Estimer les revenus | Tarif journalier et scénarios de jours loués | Tarifs réellement encaissés et taux d’occupation locaux |
+| Intégrer les dépenses | Budgets par poste, indices HCP et saisie des dépenses | Factures marocaines par véhicule et par kilomètre |
+| Comparer les véhicules | Comparateur opérationnel et évaluation du risque | Robustesse sur des agences indépendantes |
+| Respecter le budget | Choix des quantités par MILP et trois stratégies de référence | Performance future sur une période indépendante |
+| Situer la recherche | Trois publications commentées dans l’annexe | Élargir la revue avant toute soumission scientifique |
+
+**Les chiffres à ne pas confondre**
+
+- **87 542** annonces marocaines décrivent le marché de l’occasion. **61 279** ont servi à ajuster les modèles dans la comparaison historique.
+- **30 784** observations Turo concernent les tarifs américains. **318 304** valeurs HCP décrivent des indices de prix. Ces sources ont des unités différentes et leurs tailles ne s’additionnent pas en un nombre de voitures.
+- **120** véhicules de démonstration sont répartis entre six villes. Les **127** véhicules du poste du présentateur incluent sept véhicules déjà enregistrés. Une nouvelle installation a sa propre base.
+- **30** configurations servent à reproduire l’expérience scientifique. **75** options par ville sont proposées dans le catalogue élargi. Le classement automatique des 87 542 annonces reste à développer.
+- **10 000** correspond au nombre de scénarios générés par simulation. Cette taille ne mesure pas le nombre de locations observées.
+
+**Si le professeur demande ce qui est terminé** — « Nous avons réalisé les sept modules, la plateforme de location et une première comparaison expérimentale des stratégies d’achat. L’application est démontrable localement. La validation économique sur les résultats réels de plusieurs agences marocaines reste à mener. »
 
 ## Avant la séance
 
@@ -280,3 +303,102 @@ Le gain simulé de 40 909 MAD représente environ **9,4 %** du bénéfice de la 
 - [Protocole, références scientifiques et commande de reproduction](docs/reports/FleetSense-protocole.md), [comparaisons enregistrées](docs/reports/benchmark_fleet.json) et [synthèse de deux pages](docs/reports/FleetSense-synthese.pdf).
 
 **Dernière vérification avant d’entrer en salle** — Garder ouverts les écrans Revente, Dépréciation et Fleet Optimizer, puis le PDF et le tableau des résultats en secours. Choisir une seule personne pour manipuler le navigateur. Si le temps est réduit à trois minutes, utiliser les diapositives 1, 8 et 9.
+
+<a id="demo"></a>
+
+## Démo pas à pas · De la recherche au retour
+
+**Matériel à préparer** — Un navigateur pour le client, un second profil pour l’agence ou l’administrateur. Utiliser deux profils distincts évite que la connexion d’un rôle remplace la session de l’autre. Tester la veille ou avant le passage avec une réservation fictive. Ne projeter ni mot de passe ni code de vérification.
+
+| Étape | Action à montrer | Résultat attendu |
+|---|---|---|
+| 1 · Visiteur | Dans l’accueil, choisir Casablanca, deux dates et un véhicule. Ouvrir les filtres de prix, boîte et places. | Le catalogue se limite aux véhicules admissibles. Le détail indique agence, caractéristiques et total. |
+| 2 · Client | Cliquer sur « Se connecter pour réserver ». Se connecter avec le client vérifié. | La voiture et les dates sont reprises. Relire le tarif avant de confirmer. |
+| 3 · Demande | Envoyer la demande puis ouvrir Mes réservations. | PENDING indique une demande en attente. Les dates sont bloquées pendant son examen. |
+| 4 · Agence | Dans Calendrier, ouvrir la demande, saisir la caution et accepter. | CONFIRMED rend le contrat PDF disponible. Un refus libère les dates. Pour les agences Démo, utiliser l’administrateur. |
+| 5 · Paiement | Télécharger le contrat. Choisir le paiement de démonstration. | Aucun débit réel. L’agence peut aussi enregistrer un règlement externe déjà reçu en espèces ou par virement. |
+| 6 · Départ | Pour une location déjà commencée et payée, saisir kilométrage, carburant, état et remise de la caution. | ACTIVE indique que la voiture a été remise au client. |
+| 7 · Retour | Saisir l’inspection finale. Justifier toute retenue et confirmer le remboursement externe du solde. | COMPLETED clôture la location. Le client peut donner son avis sur la location terminée. |
+
+**Raccourci pour la soutenance** — Si vous n’avez que dix minutes, arrêtez la démo client à la demande en attente. Revenez à la décision d’achat. Pour répéter tout le cycle, choisissez aujourd’hui comme date de prise en charge et demain comme retour. Un départ futur empêche une remise des clés immédiate.
+
+**Distinguer les statuts.** Une réservation décrit un contrat et ses étapes. L’état d’une voiture indique si elle est disponible, réservée, louée, en maintenance ou archivée. Une maintenance bloque la disponibilité. L’archivage conserve l’historique.
+
+## Démo agence · Piloter une flotte existante
+
+| Écran | À montrer ou à commenter |
+|---|---|
+| Parc automobile | Ajouter un véhicule avec marque, modèle, année, immatriculation, kilométrage, catégorie, boîte, énergie, places et portes. Les données d’achat restent internes. Les photos chargées par l’agence remplacent les illustrations. |
+| Entretien et dépenses | Indisponibilité pendant une intervention, dépense datée, catégorie et montant. Une facture manquante fausse le solde calculé. |
+| Finances | Distinguer devis, versements encaissés et dépenses enregistrées. Le module de paiement simulé sert aux tests. |
+| Analyse IA | Choisir un véhicule, lire l’estimation de revente et sa source, vérifier l’hypothèse de tarif et expliquer la projection annuelle. |
+| Comparateur | Sélectionner jusqu’à cinq véhicules et conserver les mêmes hypothèses pour comparer leurs résultats. |
+| Perspectives | Sélectionner un mois, lire les journées réservées, la capacité et l’occupation estimée. Expliquer le recours au taux de remplacement lorsque l’historique est limité. |
+| Investissement | Faire varier le budget, l’horizon de un à cinq ans ou le degré de prudence. Relever les quantités, le coût engagé et le risque. |
+
+**Exemple de recommandation tarifaire.** Avec une référence de 300 MAD, un facteur saisonnier de 1 et 90 % des jours déjà réservés contre 60 % attendus, la règle ajoute 30 % de l’écart de 30 points, soit 9 %. La proposition est donc 327 MAD. La règle combine aussi la moitié de l’écart saisonnier à la normale. La variation totale est plafonnée à ±20 %. Appliquer le montant exige une confirmation et modifie le tarif de base des prochains devis. Pendant la présentation, laisser le prix inchangé.
+
+**Remplacement.** Le scénario historique soustrait la dépréciation annuelle projetée au solde des douze derniers mois. Il faut un historique suffisant, un encaissement, une dépense et une estimation. Un résultat négatif invite à examiner un remplacement. Vérifier les coûts manquants, la saison et la durée réelle d’exploitation avant toute décision. Le logiciel ne vend ni n’achète automatiquement une voiture.
+
+<a id="architecture"></a>
+
+## Architecture · Du clic à la réponse
+
+**Parcours métier** — Navigateur → Next.js → Spring Boot → PostgreSQL 16. Une demande de location passe par le serveur qui vérifie le compte, les dates, le tarif et la disponibilité. Une contrainte PostgreSQL empêche le chevauchement des créneaux bloquants d’un même véhicule. La date de retour est exclue de la période facturée.
+
+**Parcours IA** — Navigateur → Next.js → Spring Boot → FastAPI → modèles et rapports déjà préparés. Les calculs de risque et d’optimisation sont exécutés à la demande. Les modèles prédictifs sont entraînés séparément. L’inférence locale ne nécessite pas de jeton d’API de génération de texte.
+
+| Service Docker | Rôle | Repère pour la démo |
+|---|---|---|
+| frontend | Next.js, React, TypeScript, interface et relais des requêtes | localhost:3000 |
+| backend | Spring Boot, règles de gestion, autorisations, contrats et accès IA | localhost:8080 |
+| postgres | PostgreSQL 16 et migrations Flyway | Réseau Docker interne |
+| ml-api | Python, FastAPI, prédiction, simulation, optimisation | localhost:8000, via Spring pour l’application |
+| mailpit | Boîte de réception locale pour les vérifications | localhost:8025 |
+
+**Sécurité et confidentialité.** Trois rôles séparent les droits. Le client gère ses réservations. L’agence intervient sur son propre parc. L’administrateur supervise les agences et les utilisateurs. Spring utilise BCrypt pour les mots de passe et des cookies HttpOnly pour la session. Les justificatifs sont chiffrés avec AES-GCM. Ne jamais employer de véritables pièces d’identité pendant les essais. Le catalogue public exclut les plaques et les données d’achat.
+
+**Repères dans le dépôt**
+
+- [Interface publique](frontend/src/features/storefront/store.tsx), [tableaux de bord](frontend/src/app/dashboard.tsx) et [perspectives](frontend/src/app/outlook.tsx).
+- [Disponibilité et réservations](backend/src/main/java/com/fleetsense/Rentals.java), [cycle de location](backend/src/main/java/com/fleetsense/RentalFlow.java) et [sécurité](backend/src/main/java/com/fleetsense/Security.java).
+- [Composants de calcul](ml/src/fleetsense_ml/tasks), [routes IA](ml/src/fleetsense_api/routers) et [modèles distribués](release/models).
+- [Import PostgreSQL](backend/demo/import.sql), [préparation des données](ml/src/fleetsense_ml/data/showroom.py) et [photographies et licences](frontend/public/maroc/CREDITS.txt).
+
+<a id="secours"></a>
+
+## Dépannage et plan de secours
+
+| Symptôme | Vérification ou solution |
+|---|---|
+| L’accueil ne s’ouvre pas | Vérifier Docker Desktop puis exécuter `docker compose ps` depuis le dépôt. Si les services sont absents, relancer `docker compose up -d --build --wait`. |
+| Compte agence bloqué | Vérifier l’approbation depuis l’administration. Pour un client, copier le code reçu dans Mailpit. |
+| Page IA inaccessible | Se connecter comme administrateur ou agence approuvée. Vérifier [la santé du backend](http://localhost:3000/api/health) puis [celle de l’IA](http://localhost:3000/api/ai/health). |
+| Catalogue vide | Effacer les dates et filtres, vérifier la ville et les voitures actives. Sur une base neuve, ajouter un véhicule ou suivre la procédure d’import du [guide de démarrage](RUN.md). |
+| Tarif ou dates refusés | Actualiser la fiche. Une autre demande, un blocage ou une modification du tarif peut invalider une ancienne proposition. |
+| Aucun achat recommandé | Contrôler budget, plafond de véhicules, ROI minimal, quantités disponibles et filtres. Une solution vide peut être rationnelle. |
+| Le chiffre de 476 319 MAD ne réapparaît pas | Vérifier le laboratoire à 30 candidats, Casablanca, un an, 240 jours et les coûts du protocole. En cas d’écart, montrer les résultats archivés et décrire la différence. |
+| Démonstration interrompue | Passer à la synthèse PDF, à la comparaison des stratégies et au tableau de sensibilité inclus dans ce guide. |
+
+**Arrêt après la séance.** Utiliser `docker compose stop` pour suspendre les services et `docker compose start` pour les reprendre. Après `docker compose down`, relancer avec `docker compose up -d --wait`. Éviter l’option `-v` qui supprime les volumes gérés par Compose.
+
+**Ce que les tests vérifient.** Sur la version préparée, 71 tests Python et 24 tests frontend ont réussi. Des essais séparés ont vérifié les autorisations, la réservation après connexion sur mobile et la répétition de l’import sans doublons. Ces vérifications portent sur le fonctionnement du logiciel. La validité économique des prévisions exige des observations indépendantes.
+
+## Bibliographie commentée et répartition finale
+
+**MUCars.** [Tabarnoust et al., Data in Brief, 2025](https://doi.org/10.1016/j.dib.2025.112087) décrivent les données marocaines du marché de l’occasion. Nous combinons cette source avec deux millésimes Avito. Nous conservons la distinction entre prix d’annonce et transaction.
+
+**Gestion de flotte.** [Oliveira, Carravilla et Oliveira, Omega, 2017](https://doi.org/10.1016/j.omega.2016.08.011) relient les décisions de flotte et la gestion des revenus. Cette perspective motive la comparaison de portefeuilles complets plutôt que le seul classement individuel.
+
+**Demande incertaine.** [Oliveira et al., European Journal of Operational Research, 2019](https://doi.org/10.1016/j.ejor.2019.01.015) étudient la capacité et le prix conjointement. Notre expérience fixe le tarif central puis simule les variations. Une évolution possible serait d’estimer comment le prix modifie la demande.
+
+**Sources complémentaires.** [Turo](https://www.kaggle.com/datasets/theriley106/turo-rental-car-pricing-info) fournit les observations américaines de tarification. [TipCar](https://tipcar.ma/presse) fournit des références de prix locales. Les séries [HCP](https://data.gov.ma/data/fr/dataset/data_i4166) décrivent l’évolution des coûts. Les rapports [UK CAA](https://www.caa.co.uk/data-and-analysis/uk-aviation-market/airports/uk-airport-data/) servent à étudier la saisonnalité.
+
+| Responsable | Dernière vérification avant la séance |
+|---|---|
+| Données et littérature | Savoir expliquer le nettoyage, la provenance et les limites géographiques. Préparer le PDF de secours hors ligne. |
+| Modélisation | Identifier le modèle chargé et les deux versions de MAE. Tester une fiche véhicule et sa courbe. |
+| Décision et démonstration | Vérifier les paramètres du laboratoire, ouvrir le benchmark et répéter l’explication du ROI et du bénéfice. |
+| Ensemble de l’équipe | Décider qui manipule le navigateur, chronométrer les transitions et répéter la réponse à la question initiale. |
+
+**Phrase de clôture** — « Nous pouvons expliquer pourquoi une combinaison est retenue avec un budget et des hypothèses donnés. Notre prochaine expérience devra mesurer à quel point cette recommandation résiste aux conditions réelles d’exploitation d’une agence marocaine. »
