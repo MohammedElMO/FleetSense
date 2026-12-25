@@ -50,6 +50,12 @@ def test_no_purchase():
         run(days=366)
 
 
+def test_expanded_catalog():
+    for options in catalog(expanded=True).values():
+        assert len({v.name for v in options}) == len(options) == 75
+        assert all(v.price > 0 and 0 <= v.loss <= v.price for v in options)
+
+
 def test_catalog():
     for options in catalog().values():
         assert len({v.name for v in options}) == len(options) == 30

@@ -33,12 +33,20 @@ class Rentals {
     }
     static OffsetDateTime midnight(LocalDate date) { return date.atStartOfDay(MA).toOffsetDateTime(); }
 
+    @GetMapping("/public/vehicles")
+    List<Map<String,Object>> showroom(@RequestParam(required=false) LocalDate start,
+                                      @RequestParam(required=false) LocalDate end) {
+        return vehicles(new Account(null,"","","CUSTOMER",null),start,end);
+    }
+
     @GetMapping("/vehicles")
     List<Map<String,Object>> vehicles(@AuthenticationPrincipal Account u,
             @RequestParam(required=false) LocalDate start,@RequestParam(required=false) LocalDate end) {
         boolean customer=u.role().equals("CUSTOMER");
         String sql="""
             select v.id,v.agency_id,a.name agency,b.city,br.name brand,m.name model,v.model_year,
+            (select round(avg(w.stars),1) from reviews w join reservations rr on rr.id=w.reservation_id
+              where rr.vehicle_id=v.id and rr.status='COMPLETED') rating,
             (select i.id from vehicle_images i where i.vehicle_id=v.id and i.position=0 and i.jpeg is not null) photo,
             coalesce((select string_agg(i.position||':'||i.id,',' order by i.position)
               from vehicle_images i where i.vehicle_id=v.id and i.jpeg is not null),'') photos,
@@ -52,7 +60,7 @@ class Rentals {
                 and now()>=starts_at and now()<ends_at) then 'Reserved'
               else 'Available' end status,
             v.mileage_km,v.gearbox,v.fuel,v.daily_rate_mad,v.active
-            """+(customer?"":",v.registration,v.purchase_mad,v.purchase_date::text purchase_date")+"""
+            """+(customer?"":",v.registration,v.fiscal_hp,v.purchase_mad,v.purchase_date::text purchase_date")+"""
              from vehicles v join vehicle_models m on m.id=v.model_id join vehicle_brands br on br.id=m.brand_id
              join branches b on b.id=v.branch_id join agencies a on a.id=v.agency_id where a.approved
             """;
@@ -72,7 +80,7 @@ class Rentals {
 
     record Car(UUID agency_id,@NotBlank @Size(max=60) String brand,@NotBlank @Size(max=80) String model,
         @NotBlank @Pattern(regexp="[1-9][0-9]{0,4}-[A-Za-zء-غف-ي]-[1-9][0-9]?") String registration,
-        @Min(1900) @Max(2200) int model_year, @Min(0) int mileage_km,
+        @Min(1900) @Max(2200) int model_year, @Min(0) int mileage_km, @Min(1) @Max(60) Integer fiscal_hp,
         @NotNull @Pattern(regexp="Diesel|Electrique|Hybrid|LPG|Petrol") String fuel,
         @NotNull @Pattern(regexp="Automatic|Manual") String gearbox,
         @NotNull @Pattern(regexp="Economy|Compact|Sedan|SUV|Luxury|Van|Pickup|Other") String category,
@@ -108,8 +116,8 @@ class Rentals {
             throw new ResponseStatusException(NOT_FOUND);
         db.update("""
             update vehicles set seats=?,doors=?,purchase_mad=?,purchase_date=?,
-            category_id=(select id from vehicle_categories where name=?) where id=? and agency_id=?
-            """,c.seats,c.doors,c.purchase_mad,c.purchase_date,c.category,id,agency);
+            fiscal_hp=?,category_id=(select id from vehicle_categories where name=?) where id=? and agency_id=?
+            """,c.seats,c.doors,c.purchase_mad,c.purchase_date,c.fiscal_hp,c.category,id,agency);
         return id;
     }
 
@@ -175,19 +183,33 @@ class Rentals {
             """,UUID.class,agency,u.role().equals("CUSTOMER")?u.email():b.email);
         if(profiles.isEmpty()) throw new ResponseStatusException(NOT_FOUND);
         return db.queryForObject("""
-            insert into reservations(agency_id,vehicle_id,customer_id,starts_at,ends_at,quoted_mad)
-            values(?,?,?,?,?,?) returning id
+            insert into reservations(agency_id,vehicle_id,customer_id,starts_at,ends_at,quoted_mad,status)
+            values(?,?,?,?,?,?,?) returning id
             """,UUID.class,agency,b.vehicle,profiles.getFirst(),midnight(b.start),midnight(b.end),
-            rate.multiply(BigDecimal.valueOf(ChronoUnit.DAYS.between(b.start,b.end))));
+            rate.multiply(BigDecimal.valueOf(ChronoUnit.DAYS.between(b.start,b.end))),
+            u.role().equals("CUSTOMER")?"PENDING":"CONFIRMED");
     }
 
     @GetMapping("/reservations")
     List<Map<String,Object>> bookings(@AuthenticationPrincipal Account u) {
         String sql="""
-            select r.id,r.status,r.quoted_mad,(starts_at at time zone 'Africa/Casablanca')::date::text as start,
+            select r.id,r.status,r.quoted_mad,review.stars,review.comment,v.mileage_km,
+            coalesce(c.deposit_due,0) deposit_due,d.status deposit_status,d.deduction,d.reason,
+            pay.method,pay.status payment_status,
+            exists(select from rental_documents where reservation_id=r.id and kind='CIN') cin,
+            exists(select from rental_documents where reservation_id=r.id and kind='LICENCE') licence,
+            pickup.mileage_km pickup_km,pickup.fuel_percent pickup_fuel,pickup.notes pickup_notes,
+            ret.mileage_km return_km,ret.fuel_percent return_fuel,ret.notes return_notes,
+            (starts_at at time zone 'Africa/Casablanca')::date::text as start,
             (ends_at at time zone 'Africa/Casablanca')::date::text as finish,p.full_name,
             br.name||' '||m.name as car,a.name agency,v.registration
             from reservations r join customer_profiles p on p.id=r.customer_id join vehicles v on v.id=r.vehicle_id
+            left join reviews review on review.reservation_id=r.id
+            left join rental_contracts c on c.reservation_id=r.id
+            left join deposits d on d.contract_id=c.id
+            left join payments pay on pay.contract_id=c.id and pay.method is not null
+            left join vehicle_inspections pickup on pickup.contract_id=c.id and pickup.stage='PICKUP'
+            left join vehicle_inspections ret on ret.contract_id=c.id and ret.stage='RETURN'
             join vehicle_models m on m.id=v.model_id join vehicle_brands br on br.id=m.brand_id
             join agencies a on a.id=r.agency_id where r.kind='RENTAL'
             """;
@@ -199,26 +221,6 @@ class Rentals {
         };
     }
 
-    @PostMapping("/reservations/{id}/{action}")
-    void change(@AuthenticationPrincipal Account u,@PathVariable UUID id,@PathVariable String action) {
-        boolean customer=u.role().equals("CUSTOMER");
-        String guard=switch(action) {
-            case "CANCELLED" -> "r.status in ('PENDING','CONFIRMED') and r.ends_at>now()";
-            case "ACTIVE" -> "r.status='CONFIRMED' and r.starts_at<=now() and r.ends_at>now()";
-            case "COMPLETED" -> "r.status='ACTIVE'";
-            default -> throw new ResponseStatusException(BAD_REQUEST);
-        };
-        if(customer && !action.equals("CANCELLED")) throw new ResponseStatusException(FORBIDDEN);
-        String sql="""
-            update reservations r set status=? from customer_profiles p where r.id=? and p.id=r.customer_id and
-            """+guard;
-        int n=switch(u.role()) {
-            case "ADMIN" -> db.update(sql,action,id);
-            case "AGENCY" -> db.update(sql+" and r.agency_id=?",action,id,u.agency());
-            default -> db.update(sql+" and p.user_id=? and r.starts_at>now()",action,id,u.id());
-        };
-        if(n==0) throw new ResponseStatusException(CONFLICT);
-    }
 }
 
 @RestControllerAdvice

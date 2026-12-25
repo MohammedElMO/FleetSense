@@ -1,0 +1,664 @@
+{
+  "comparisons": [
+    {
+      "candidates": 30,
+      "budget": 500000,
+      "strategy": "MILP0",
+      "spent": 483000,
+      "profit": 254219,
+      "tail": 148918,
+      "loss_pct": 0.0,
+      "roi": 52.63,
+      "fleet": {
+        "Dacia Logan": 3,
+        "Volkswagen Caddy": 1
+      },
+      "matched_units": 0
+    },
+    {
+      "candidates": 30,
+      "budget": 500000,
+      "strategy": "MILP25",
+      "spent": 483000,
+      "profit": 254219,
+      "tail": 148918,
+      "loss_pct": 0.0,
+      "roi": 52.63,
+      "fleet": {
+        "Dacia Logan": 3,
+        "Volkswagen Caddy": 1
+      },
+      "matched_units": 0
+    },
+    {
+      "candidates": 30,
+      "budget": 500000,
+      "strategy": "price",
+      "spent": 426000,
+      "profit": 216949,
+      "tail": 121070,
+      "loss_pct": 0.0,
+      "roi": 50.93,
+      "fleet": {
+        "Ford Fiesta": 1,
+        "Dacia Logan": 3
+      },
+      "matched_units": 1
+    },
+    {
+      "candidates": 30,
+      "budget": 500000,
+      "strategy": "roi",
+      "spent": 433500,
+      "profit": 252100,
+      "tail": 146799,
+      "loss_pct": 0.0,
+      "roi": 58.15,
+      "fleet": {
+        "Dacia Logan": 3,
+        "Renault Clio": 1
+      },
+      "matched_units": 0
+    },
+    {
+      "candidates": 30,
+      "budget": 500000,
+      "strategy": "profit",
+      "spent": 497000,
+      "profit": 222926,
+      "tail": 119806,
+      "loss_pct": 0.0,
+      "roi": 44.85,
+      "fleet": {
+        "Land Rover Range Rover Evoque": 1,
+        "Dacia Logan": 2
+      },
+      "matched_units": 1
+    },
+    {
+      "candidates": 30,
+      "budget": 1000000,
+      "strategy": "MILP0",
+      "spent": 963000,
+      "profit": 476319,
+      "tail": 267922,
+      "loss_pct": 0.0,
+      "roi": 49.46,
+      "fleet": {
+        "Land Rover Range Rover Evoque": 1,
+        "Dacia Logan": 3,
+        "Dacia Dokker": 3
+      },
+      "matched_units": 1
+    },
+    {
+      "candidates": 30,
+      "budget": 1000000,
+      "strategy": "MILP25",
+      "spent": 963000,
+      "profit": 476319,
+      "tail": 267922,
+      "loss_pct": 0.0,
+      "roi": 49.46,
+      "fleet": {
+        "Land Rover Range Rover Evoque": 1,
+        "Dacia Logan": 3,
+        "Dacia Dokker": 3
+      },
+      "matched_units": 1
+    },
+    {
+      "candidates": 30,
+      "budget": 1000000,
+      "strategy": "price",
+      "spent": 754000,
+      "profit": 321264,
+      "tail": 165238,
+      "loss_pct": 0.0,
+      "roi": 42.61,
+      "fleet": {
+        "Ford Fiesta": 3,
+        "Dacia Logan": 3,
+        "Fiat FIORINO": 1
+      },
+      "matched_units": 3
+    },
+    {
+      "candidates": 30,
+      "budget": 1000000,
+      "strategy": "roi",
+      "spent": 778500,
+      "profit": 435410,
+      "tail": 251134,
+      "loss_pct": 0.0,
+      "roi": 55.93,
+      "fleet": {
+        "Dacia Logan": 3,
+        "Renault Clio": 3,
+        "Kia Picanto": 1
+      },
+      "matched_units": 0
+    },
+    {
+      "candidates": 30,
+      "budget": 1000000,
+      "strategy": "profit",
+      "spent": 961000,
+      "profit": 350988,
+      "tail": 173143,
+      "loss_pct": 0.0,
+      "roi": 36.52,
+      "fleet": {
+        "Land Rover Range Rover Evoque": 3,
+        "Dacia Logan": 1
+      },
+      "matched_units": 3
+    },
+    {
+      "candidates": 30,
+      "budget": 2000000,
+      "strategy": "MILP0",
+      "spent": 1338000,
+      "profit": 541649,
+      "tail": 284905,
+      "loss_pct": 0.0,
+      "roi": 40.48,
+      "fleet": {
+        "Land Rover Range Rover Evoque": 3,
+        "Dacia Logan": 3,
+        "Volkswagen Caddy": 1
+      },
+      "matched_units": 3
+    },
+    {
+      "candidates": 30,
+      "budget": 2000000,
+      "strategy": "MILP25",
+      "spent": 1338000,
+      "profit": 541649,
+      "tail": 284905,
+      "loss_pct": 0.0,
+      "roi": 40.48,
+      "fleet": {
+        "Land Rover Range Rover Evoque": 3,
+        "Dacia Logan": 3,
+        "Volkswagen Caddy": 1
+      },
+      "matched_units": 3
+    },
+    {
+      "candidates": 30,
+      "budget": 2000000,
+      "strategy": "price",
+      "spent": 754000,
+      "profit": 321264,
+      "tail": 165238,
+      "loss_pct": 0.0,
+      "roi": 42.61,
+      "fleet": {
+        "Ford Fiesta": 3,
+        "Dacia Logan": 3,
+        "Fiat FIORINO": 1
+      },
+      "matched_units": 3
+    },
+    {
+      "candidates": 30,
+      "budget": 2000000,
+      "strategy": "roi",
+      "spent": 778500,
+      "profit": 435410,
+      "tail": 251134,
+      "loss_pct": 0.0,
+      "roi": 55.93,
+      "fleet": {
+        "Dacia Logan": 3,
+        "Renault Clio": 3,
+        "Kia Picanto": 1
+      },
+      "matched_units": 0
+    },
+    {
+      "candidates": 30,
+      "budget": 2000000,
+      "strategy": "profit",
+      "spent": 1338000,
+      "profit": 541649,
+      "tail": 284905,
+      "loss_pct": 0.0,
+      "roi": 40.48,
+      "fleet": {
+        "Land Rover Range Rover Evoque": 3,
+        "Dacia Logan": 3,
+        "Volkswagen Caddy": 1
+      },
+      "matched_units": 3
+    },
+    {
+      "candidates": 30,
+      "budget": 5000000,
+      "strategy": "MILP0",
+      "spent": 1338000,
+      "profit": 541649,
+      "tail": 284905,
+      "loss_pct": 0.0,
+      "roi": 40.48,
+      "fleet": {
+        "Land Rover Range Rover Evoque": 3,
+        "Dacia Logan": 3,
+        "Volkswagen Caddy": 1
+      },
+      "matched_units": 3
+    },
+    {
+      "candidates": 30,
+      "budget": 5000000,
+      "strategy": "MILP25",
+      "spent": 1338000,
+      "profit": 541649,
+      "tail": 284905,
+      "loss_pct": 0.0,
+      "roi": 40.48,
+      "fleet": {
+        "Land Rover Range Rover Evoque": 3,
+        "Dacia Logan": 3,
+        "Volkswagen Caddy": 1
+      },
+      "matched_units": 3
+    },
+    {
+      "candidates": 30,
+      "budget": 5000000,
+      "strategy": "price",
+      "spent": 754000,
+      "profit": 321264,
+      "tail": 165238,
+      "loss_pct": 0.0,
+      "roi": 42.61,
+      "fleet": {
+        "Ford Fiesta": 3,
+        "Dacia Logan": 3,
+        "Fiat FIORINO": 1
+      },
+      "matched_units": 3
+    },
+    {
+      "candidates": 30,
+      "budget": 5000000,
+      "strategy": "roi",
+      "spent": 778500,
+      "profit": 435410,
+      "tail": 251134,
+      "loss_pct": 0.0,
+      "roi": 55.93,
+      "fleet": {
+        "Dacia Logan": 3,
+        "Renault Clio": 3,
+        "Kia Picanto": 1
+      },
+      "matched_units": 0
+    },
+    {
+      "candidates": 30,
+      "budget": 5000000,
+      "strategy": "profit",
+      "spent": 1338000,
+      "profit": 541649,
+      "tail": 284905,
+      "loss_pct": 0.0,
+      "roi": 40.48,
+      "fleet": {
+        "Land Rover Range Rover Evoque": 3,
+        "Dacia Logan": 3,
+        "Volkswagen Caddy": 1
+      },
+      "matched_units": 3
+    },
+    {
+      "candidates": 6,
+      "budget": 500000,
+      "strategy": "MILP0",
+      "spent": 432000,
+      "profit": 128339,
+      "tail": 59854,
+      "loss_pct": 0.0,
+      "roi": 29.71,
+      "fleet": {
+        "Land Rover Range Rover Evoque": 1,
+        "Ford Focus": 1
+      },
+      "matched_units": 2
+    },
+    {
+      "candidates": 6,
+      "budget": 500000,
+      "strategy": "MILP25",
+      "spent": 432000,
+      "profit": 128339,
+      "tail": 59854,
+      "loss_pct": 0.0,
+      "roi": 29.71,
+      "fleet": {
+        "Land Rover Range Rover Evoque": 1,
+        "Ford Focus": 1
+      },
+      "matched_units": 2
+    },
+    {
+      "candidates": 6,
+      "budget": 500000,
+      "strategy": "price",
+      "spent": 471000,
+      "profit": 111352,
+      "tail": 42486,
+      "loss_pct": 0.0,
+      "roi": 23.64,
+      "fleet": {
+        "Ford Fiesta": 3,
+        "Ford Focus": 1
+      },
+      "matched_units": 4
+    },
+    {
+      "candidates": 6,
+      "budget": 500000,
+      "strategy": "roi",
+      "spent": 393000,
+      "profit": 122085,
+      "tail": 54736,
+      "loss_pct": 0.0,
+      "roi": 31.06,
+      "fleet": {
+        "Land Rover Range Rover Evoque": 1,
+        "Ford Fiesta": 1
+      },
+      "matched_units": 2
+    },
+    {
+      "candidates": 6,
+      "budget": 500000,
+      "strategy": "profit",
+      "spent": 432000,
+      "profit": 128339,
+      "tail": 59854,
+      "loss_pct": 0.0,
+      "roi": 29.71,
+      "fleet": {
+        "Land Rover Range Rover Evoque": 1,
+        "Ford Focus": 1
+      },
+      "matched_units": 2
+    },
+    {
+      "candidates": 6,
+      "budget": 1000000,
+      "strategy": "MILP0",
+      "spent": 963000,
+      "profit": 313705,
+      "tail": 145336,
+      "loss_pct": 0.0,
+      "roi": 32.58,
+      "fleet": {
+        "Land Rover Range Rover Evoque": 3,
+        "Ford Fiesta": 1
+      },
+      "matched_units": 4
+    },
+    {
+      "candidates": 6,
+      "budget": 1000000,
+      "strategy": "MILP25",
+      "spent": 963000,
+      "profit": 313705,
+      "tail": 145336,
+      "loss_pct": 0.0,
+      "roi": 32.58,
+      "fleet": {
+        "Land Rover Range Rover Evoque": 3,
+        "Ford Fiesta": 1
+      },
+      "matched_units": 4
+    },
+    {
+      "candidates": 6,
+      "budget": 1000000,
+      "strategy": "price",
+      "spent": 915000,
+      "profit": 203633,
+      "tail": 82356,
+      "loss_pct": 0.0,
+      "roi": 22.25,
+      "fleet": {
+        "Ford Fiesta": 3,
+        "Ford Focus": 3,
+        "Volkswagen Jetta": 1
+      },
+      "matched_units": 7
+    },
+    {
+      "candidates": 6,
+      "budget": 1000000,
+      "strategy": "roi",
+      "spent": 963000,
+      "profit": 313705,
+      "tail": 145336,
+      "loss_pct": 0.0,
+      "roi": 32.58,
+      "fleet": {
+        "Land Rover Range Rover Evoque": 3,
+        "Ford Fiesta": 1
+      },
+      "matched_units": 4
+    },
+    {
+      "candidates": 6,
+      "budget": 1000000,
+      "strategy": "profit",
+      "spent": 963000,
+      "profit": 313705,
+      "tail": 145336,
+      "loss_pct": 0.0,
+      "roi": 32.58,
+      "fleet": {
+        "Land Rover Range Rover Evoque": 3,
+        "Ford Fiesta": 1
+      },
+      "matched_units": 4
+    },
+    {
+      "candidates": 6,
+      "budget": 2000000,
+      "strategy": "MILP0",
+      "spent": 1872000,
+      "profit": 441428,
+      "tail": 200565,
+      "loss_pct": 0.0,
+      "roi": 23.58,
+      "fleet": {
+        "Volkswagen Tiguan": 3,
+        "Land Rover Range Rover Evoque": 3,
+        "Ford Focus": 1
+      },
+      "matched_units": 7
+    },
+    {
+      "candidates": 6,
+      "budget": 2000000,
+      "strategy": "MILP25",
+      "spent": 1872000,
+      "profit": 441428,
+      "tail": 200565,
+      "loss_pct": 0.0,
+      "roi": 23.58,
+      "fleet": {
+        "Volkswagen Tiguan": 3,
+        "Land Rover Range Rover Evoque": 3,
+        "Ford Focus": 1
+      },
+      "matched_units": 7
+    },
+    {
+      "candidates": 6,
+      "budget": 2000000,
+      "strategy": "price",
+      "spent": 915000,
+      "profit": 203633,
+      "tail": 82356,
+      "loss_pct": 0.0,
+      "roi": 22.25,
+      "fleet": {
+        "Ford Fiesta": 3,
+        "Ford Focus": 3,
+        "Volkswagen Jetta": 1
+      },
+      "matched_units": 7
+    },
+    {
+      "candidates": 6,
+      "budget": 2000000,
+      "strategy": "roi",
+      "spent": 1326000,
+      "profit": 398782,
+      "tail": 178739,
+      "loss_pct": 0.0,
+      "roi": 30.07,
+      "fleet": {
+        "Land Rover Range Rover Evoque": 3,
+        "Ford Fiesta": 3,
+        "Ford Focus": 1
+      },
+      "matched_units": 7
+    },
+    {
+      "candidates": 6,
+      "budget": 2000000,
+      "strategy": "profit",
+      "spent": 1872000,
+      "profit": 441428,
+      "tail": 200565,
+      "loss_pct": 0.0,
+      "roi": 23.58,
+      "fleet": {
+        "Volkswagen Tiguan": 3,
+        "Land Rover Range Rover Evoque": 3,
+        "Ford Focus": 1
+      },
+      "matched_units": 7
+    },
+    {
+      "candidates": 6,
+      "budget": 5000000,
+      "strategy": "MILP0",
+      "spent": 1872000,
+      "profit": 441428,
+      "tail": 200565,
+      "loss_pct": 0.0,
+      "roi": 23.58,
+      "fleet": {
+        "Volkswagen Tiguan": 3,
+        "Land Rover Range Rover Evoque": 3,
+        "Ford Focus": 1
+      },
+      "matched_units": 7
+    },
+    {
+      "candidates": 6,
+      "budget": 5000000,
+      "strategy": "MILP25",
+      "spent": 1872000,
+      "profit": 441428,
+      "tail": 200565,
+      "loss_pct": 0.0,
+      "roi": 23.58,
+      "fleet": {
+        "Volkswagen Tiguan": 3,
+        "Land Rover Range Rover Evoque": 3,
+        "Ford Focus": 1
+      },
+      "matched_units": 7
+    },
+    {
+      "candidates": 6,
+      "budget": 5000000,
+      "strategy": "price",
+      "spent": 915000,
+      "profit": 203633,
+      "tail": 82356,
+      "loss_pct": 0.0,
+      "roi": 22.25,
+      "fleet": {
+        "Ford Fiesta": 3,
+        "Ford Focus": 3,
+        "Volkswagen Jetta": 1
+      },
+      "matched_units": 7
+    },
+    {
+      "candidates": 6,
+      "budget": 5000000,
+      "strategy": "roi",
+      "spent": 1326000,
+      "profit": 398782,
+      "tail": 178739,
+      "loss_pct": 0.0,
+      "roi": 30.07,
+      "fleet": {
+        "Land Rover Range Rover Evoque": 3,
+        "Ford Fiesta": 3,
+        "Ford Focus": 1
+      },
+      "matched_units": 7
+    },
+    {
+      "candidates": 6,
+      "budget": 5000000,
+      "strategy": "profit",
+      "spent": 1872000,
+      "profit": 441428,
+      "tail": 200565,
+      "loss_pct": 0.0,
+      "roi": 23.58,
+      "fleet": {
+        "Volkswagen Tiguan": 3,
+        "Land Rover Range Rover Evoque": 3,
+        "Ford Focus": 1
+      },
+      "matched_units": 7
+    }
+  ],
+  "sensitivity": [
+    {
+      "days": 240,
+      "floor": 0.1,
+      "profit": 411159,
+      "spent": 945000,
+      "fleet": {
+        "Land Rover Range Rover Evoque": 1,
+        "Dacia Logan": 3,
+        "Kia Picanto": 3
+      }
+    },
+    {
+      "days": 180,
+      "floor": 0,
+      "profit": 309387,
+      "spent": 963000,
+      "fleet": {
+        "Land Rover Range Rover Evoque": 1,
+        "Dacia Logan": 3,
+        "Dacia Dokker": 3
+      }
+    },
+    {
+      "days": 180,
+      "floor": 0.1,
+      "profit": 244227,
+      "spent": 945000,
+      "fleet": {
+        "Land Rover Range Rover Evoque": 1,
+        "Dacia Logan": 3,
+        "Kia Picanto": 3
+      }
+    }
+  ]
+}

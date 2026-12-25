@@ -13,15 +13,17 @@ router = APIRouter(prefix="/optimizer", tags=["optimizer"])
 
 
 @router.get("/catalog")
-@lru_cache(maxsize=1)
-def catalog() -> dict[str, list[Vehicle]]:
-    raw = json.loads((task_dir("optimizer") / "catalog.json").read_text(encoding="utf8"))
+@lru_cache(maxsize=2)
+def catalog(expanded: bool = False) -> dict[str, list[Vehicle]]:
+    filename = "expanded.json" if expanded else "catalog.json"
+    raw = json.loads((task_dir("optimizer") / filename).read_text(encoding="utf8"))
     return {city: [Vehicle(**v) for v in cars] for city, cars in raw.items()}
 
 
 @router.post("/solve")
 def solve(p: FleetRequest) -> FleetResult:
-    names = {v.name for v in catalog().get(p.city, [])}
+    names = {v.name for v in catalog(expanded=True).get(p.city, [])}
+    names.update(v.name for v in catalog().get(p.city, []))
     if not p.bids.keys() <= names or any(b.loss > b.price for b in p.bids.values()):
         raise ApiError(422, "invalid_bid", "Check city, vehicle and depreciation.")
     series = inflation().cities.get(p.city)

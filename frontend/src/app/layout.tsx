@@ -14,14 +14,14 @@ const jakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "FleetSense — AI Intelligence",
+  title: "FleetSense — Location de voitures au Maroc",
   description:
-    "Which vehicles should a Moroccan car-rental agency buy, within a budget, to maximize profit?",
+    "Comparez les véhicules à louer au Maroc et pilotez votre flotte avec FleetSense.",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="fr">
       <body className={jakarta.variable}>
         <Providers>
           {children}

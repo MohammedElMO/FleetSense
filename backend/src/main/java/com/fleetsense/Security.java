@@ -113,7 +113,7 @@ class Security {
                 }
             },UsernamePasswordAuthenticationFilter.class)
             .exceptionHandling(e->e.authenticationEntryPoint((q,r,x)->r.setStatus(401)))
-            .authorizeHttpRequests(a->a.requestMatchers("/api/health","/api/auth/**","/error").permitAll()
+            .authorizeHttpRequests(a->a.requestMatchers("/api/health","/api/public/vehicles","/api/public/photos/*","/api/auth/**","/error").permitAll()
                 .requestMatchers("/api/admin/**").hasRole("ADMIN")
                 .requestMatchers("/api/ai/**","/api/manage/**").hasAnyRole("ADMIN","AGENCY")
                 .anyRequest().authenticated()).build();

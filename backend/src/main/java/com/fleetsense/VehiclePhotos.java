@@ -28,6 +28,11 @@ class VehiclePhotos {
         this.rentals = rentals;
     }
 
+    @GetMapping(value="/public/photos/{id}", produces="image/jpeg")
+    byte[] publicImage(@PathVariable UUID id) {
+        return read(new Account(null,"","","CUSTOMER",null),id);
+    }
+
     @GetMapping(value="/photos/{id}", produces="image/jpeg")
     byte[] read(@AuthenticationPrincipal Account user, @PathVariable UUID id) {
         var rows = db.queryForList("""

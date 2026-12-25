@@ -31,7 +31,7 @@ async function proxy(req: NextRequest, ctx: { params: Promise<{ path: string[] }
   });
 
   const hasBody = req.method !== "GET" && req.method !== "HEAD";
-  if (hasBody && path.at(-1) === "photo") {
+  if (hasBody && (path.at(-1) === "photo" || path.includes("documents"))) {
     const size = Number(req.headers.get("content-length"));
     if (!size || size > 5242880) return new NextResponse(null, { status: 413 });
   }

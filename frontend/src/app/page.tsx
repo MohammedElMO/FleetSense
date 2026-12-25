@@ -6,19 +6,13 @@ import { api, type User } from "@/lib/session";
 import { formatMAD, formatKm } from "@/design-system/format";
 import styles from "./rentals.module.css";
 import Image from "next/image";
-import { VehicleFields, type Details } from "./vehicle-fields";
-
-type Agency = { id:string; name:string; city:string; approved:boolean; email:string };
-type Car = Details & {
-  photos:string; status:string;
-  id:string; agency_id:string; agency:string; city:string; brand:string; model:string;
-  registration:string; model_year:number; mileage_km:number; daily_rate_mad:number;
-  fuel:string; gearbox:string; active:boolean;
-};
-type Booking = {
-  id:string; car:string; full_name:string; registration:string; agency:string;
-  start:string; finish:string; quoted_mad:number; status:string;
-};
+import { VehicleFields } from "./vehicle-fields";
+import { Calendar, Panels, Shell, type Tab, type Agency } from "./dashboard";
+import type { Car, Booking } from "./page-types";
+import { RentalActions } from "./rental-actions";
+import { FleetInsights } from "./fleet-insights";
+import {Store,illustration} from "@/features/storefront/store";
+const modes:Record<string,string>={"Sign in":"Connexion","Register customer":"Créer un compte client","Register agency":"Créer un espace agence","Verify email":"Vérifier mon adresse"};
 type Fields = Record<string, FormDataEntryValue>;
 function form(e:FormEvent<HTMLFormElement>):Fields {
   e.preventDefault();
@@ -46,6 +40,7 @@ function Gallery({car,staff,submit}:{car:Car;staff:boolean;submit:(path:string,d
   }
   function submitNotice(){window.alert("Choose a photo up to 5 MB.");}
   return <>
+    {!current&&illustration(car)&&<Image unoptimized className={styles.cover} width={640} height={400} src={illustration(car)!} alt={car.model+" · Illustration"}/>}
     {current && <Image unoptimized className={styles.cover} src={"/api/photos/"+current[1]}
       width={640} height={400} alt={car.brand+" "+car.model+" · "+car.agency} />}
     {photos.length>1 && <div className={styles.row}>{photos.map(([slot,id],i)=>
@@ -65,9 +60,13 @@ function Gallery({car,staff,submit}:{car:Car;staff:boolean;submit:(path:string,d
 }
 
 export default function Home() {
+  const [current,setCurrent]=useState<Tab>();
+  const [focus,setFocus]=useState("");
+  const [day,setDay]=useState("");
+  const [filters,filter]=useState({category:"",gearbox:"",fuel:"",maximum:"",seats:""});
   const [agency,setAgency]=useState("");
   const cache = useQueryClient();
-  const [mode,setMode] = useState("Sign in");
+  const [mode,setMode] = useState("");
   const [notice,setNotice] = useState("");
   const [busy,setBusy] = useState(false);
   const [editing,edit] = useState<Car|null|undefined>();
@@ -77,11 +76,17 @@ export default function Home() {
   const user=me.data;
   const admin=user?.role==="ADMIN";
   const staff=!!user && user.role!=="CUSTOMER";
+  const tab=current??(staff?"Overview":"Browse");
+  const go=(next:Tab,vehicle="")=>{
+    setFocus(vehicle);
+    setCurrent(next);setNotice("");edit(undefined);setDay("");setSearch("");
+    setDates({start:"",end:""});window.scrollTo(0,0);
+  };
   const days=(Date.parse(dates.end)-Date.parse(dates.start))/86400000;
   const valid=days>0 && days<=365 && dates.start>=today();
   const range=valid ? "?"+new URLSearchParams(dates) : "";
-  const cars=useQuery({queryKey:["vehicles",range],queryFn:()=>api<Car[]>("vehicles"+range),enabled:!!user});
-  const bookings=useQuery({queryKey:["reservations"],queryFn:()=>api<Booking[]>("reservations"),enabled:!!user});
+  const cars=useQuery({queryKey:["vehicles",range],queryFn:()=>api<Car[]>("vehicles"+range),enabled:staff});
+  const bookings=useQuery({queryKey:["reservations"],queryFn:()=>api<Booking[]>("reservations"),enabled:!!user,refetchInterval:30000});
   const agencies=useQuery({queryKey:["agencies"],queryFn:()=>api<Agency[]>("admin/agencies"),enabled:admin});
   const error=[cars,bookings,agencies].find(q=>q.error)?.error;
 
@@ -93,7 +98,7 @@ export default function Home() {
       await api(path,data);
       if(path==="auth/logout" || path==="auth/login") {
         cache.clear();
-        location.replace("/");
+        location.replace(path==="auth/login"?"/"+location.search:"/");
         return;
       }
       if(path.startsWith("auth/")) setMode(path==="auth/register" && (data as Fields).role==="CUSTOMER" ? "Verify email":"Sign in");
@@ -107,52 +112,76 @@ export default function Home() {
 
   const banner=(notice || error) && <p role="status" className={styles.notice}>{notice || error?.message}</p>;
   if(me.isPending) return <p className="p-8">Opening FleetSense…</p>;
-  if(!user || me.isError) return <main className={styles.root}>
+  if(!mode&&(!user||me.isError))return <Store today={today()} auth={setMode} busy={busy}/>;
+  if(!user || me.isError) return <main lang="fr" className={styles.root+" "+styles.auth}>
     <section className={styles.login}>
-      <small>FleetSense / Morocco</small>
-      <h1>{mode}</h1>
+      <button className={styles.link} onClick={()=>{setMode("");setNotice("")}}>← FleetSense · Maroc</button>
+      <h1>{modes[mode]}</h1>
       {banner}
       <form key={mode} onSubmit={e=>{
         const fields=form(e);
-        if(mode==="Verify email") void submit("auth/verify",fields,"Email verified. Sign in to continue.");
+        if(mode==="Verify email") void submit("auth/verify",fields,"Adresse vérifiée. Connectez-vous pour continuer.");
         else if(mode==="Sign in") void submit("auth/login",fields);
         else void submit("auth/register",{...fields,role:mode==="Register agency"?"AGENCY":"CUSTOMER"},
-          mode==="Register agency"?"Registration received. An administrator must approve your agency.":"Check your inbox for a verification code.");
+          mode==="Register agency"?"Votre agence est en attente de validation.":"Consultez votre boîte mail pour obtenir le code.");
       }}>
-        {mode==="Verify email" ? <label>Email verification code<input required name="code" /></label> : <>
-          {mode.startsWith("Register") && <label>{mode==="Register agency"?"Agency name":"Full name"}<input required name="name"/></label>}
-          {mode==="Register agency" && <label>City<input required name="city"/></label>}
+        {mode==="Verify email" ? <label>Code de vérification<input required name="code" /></label> : <>
+          {mode.startsWith("Register") && <label>{mode==="Register agency"?"Nom de l’agence":"Nom complet"}<input required name="name"/></label>}
+          {mode==="Register agency" && <label>Ville<input required name="city"/></label>}
           <label>Email<input required name="email" type="email" autoComplete="email"/></label>
-          <label>Password<input required name="password" type="password" minLength={10} maxLength={72}
-            autoComplete={mode==="Sign in"?"current-password":"new-password"} placeholder="At least 10 characters"/></label>
+          <label>Mot de passe<input required name="password" type="password" minLength={10} maxLength={72}
+            autoComplete={mode==="Sign in"?"current-password":"new-password"} placeholder="10 caractères minimum"/></label>
         </>}
-        <button disabled={busy}>{mode}</button>
+        <button disabled={busy}>{modes[mode]}</button>
       </form>
       <div className={styles.row}>{["Sign in","Register customer","Register agency","Verify email"].filter(m=>m!==mode).map(m=>
-        <button className={styles.link} key={m} onClick={()=>{setMode(m);setNotice("");}}>{m}</button>)}</div>
+        <button className={styles.link} key={m} onClick={()=>{setMode(m);setNotice("");}}>{modes[m]}</button>)}</div>
     </section>
   </main>;
 
-  const visible=cars.data?.filter(c=>[c.city,c.brand,c.model,c.agency,c.registration].join(" ").toLowerCase().includes(search.toLowerCase()));
-  return <main className={styles.root}>
-    <header><strong>FleetSense</strong><span>{user.name} · {user.role}</span>
-      {staff && <a href="/lab">AI Intelligence ↗</a>}
-      <button disabled={busy} onClick={()=>submit("auth/logout")}>Sign out</button>
-    </header>
-    <h1>{staff?"Rental workspace":"Find a car"}</h1>
+  if(!staff&&tab==="Browse")return <Store today={today()} busy={busy} message={banner} account={()=>go("Reservations")}
+    book={async data=>{
+      setBusy(true);setNotice("");
+      try{await api("reservations",data);await cache.invalidateQueries();return true}
+      catch(e){setNotice((e as Error).message);return false}
+      finally{setBusy(false)}
+    }}/>;
+  const visible=cars.data?.filter(c=>[c.city,c.brand,c.model,c.agency,c.registration].join(" ").toLowerCase().includes(search.toLowerCase())
+    && (!filters.category||filters.category===c.category) && (!filters.fuel||filters.fuel===c.fuel)
+    && (!filters.gearbox||filters.gearbox===c.gearbox) && (!filters.maximum||c.daily_rate_mad<=Number(filters.maximum))
+    && (!filters.seats||(c.seats??0)>=Number(filters.seats)));
+  const list=bookings.data?.filter(b=>{
+    if(tab==="Calendar") return !day||(!["REJECTED","CANCELLED","EXPIRED"].includes(b.status)&&b.start<=day&&b.finish>=day);
+    if(tab==="Reviews") return b.status==="COMPLETED";
+    const past=["COMPLETED","CANCELLED","EXPIRED","REJECTED"].includes(b.status)||b.status==="CONFIRMED"&&b.finish<=today();
+    return tab==="History"?past:!past;
+  });
+  return <main className={styles.root+" "+styles.workspace}>
+    <Shell user={user} tab={tab} go={go} logout={()=>void submit("auth/logout")}>
     {banner}
     <fieldset disabled={busy}>
-    {admin && <section><h2>Agency approvals</h2>
+    {staff && <Panels tab={tab} go={go} cars={cars.data??[]} bookings={bookings.data??[]} agencies={agencies.data??[]}
+      admin={admin} today={today()} submit={submit}/>}
+    {staff && ["Outlook","Expenses","Compare","Intelligence","Advisor"].includes(tab) && (cars.data?
+      <FleetInsights key={tab} tab={tab} focus={focus} cars={cars.data} today={today()} submit={submit}/>:
+      <p>{cars.error?.message??"Loading inventory…"}</p>)}
+    {tab==="Profile" && <section><h2>Informations personnelles</h2><p>{user.email}</p>
+      <form onSubmit={e=>void submit("profile",form(e),"Profile updated.")}>
+        <label>Nom complet<input name="name" defaultValue={user.name} required maxLength={100}/></label><button>Enregistrer</button>
+      </form></section>}
+    {admin && tab==="Agencies" && <section><h2>Agency approvals</h2>
       {agencies.data?.map(a=><div className={styles.row} key={a.id}><strong>{a.name}</strong>{a.city} · {a.email}
-        {a.approved?<small>Approved</small>:<button onClick={()=>submit("admin/agencies/"+a.id+"/approve")}>Approve</button>}</div>)}
+        {a.approved?<small>Approved</small>:<button onClick={()=>submit("admin/agencies/"+a.id+"/approve")}>Approve</button>}
+        <button className={styles.link} onClick={()=>{const name=prompt("Agency name",a.name)?.trim();
+          if(name && name!==a.name) void submit("admin/agencies/"+a.id+"/name",{name});}}>Rename</button></div>)}
       {!agencies.data?.length && <p>No agencies yet.</p>}
     </section>}
-    <section><div className={styles.row}><h2>{staff?"Vehicles":"Available cars"}</h2>
+    {tab==="Fleet" && <section><div className={styles.row}><h2>{staff?"Vehicles":"Available cars"}</h2>
       {staff && <button onClick={()=>{setAgency("");edit(null);}}>Add vehicle</button>}</div>
       {staff && editing!==undefined && <form key={editing?.id??"new"} className={styles.grid} onSubmit={e=>{
         const fields=form(e);
         void submit("manage/vehicles"+(editing?"/"+editing.id:""),{...fields,agency_id:editing?.agency_id??fields.agency_id,
-          purchase_mad:fields.purchase_mad||null,purchase_date:fields.purchase_date||null});
+          fiscal_hp:fields.fiscal_hp||null,purchase_mad:fields.purchase_mad||null,purchase_date:fields.purchase_date||null});
       }}>
         {admin && !editing && <label>Agency<select name="agency_id" required value={agency} onChange={e=>setAgency(e.target.value)}><option value="">Select agency</option>
           {agencies.data?.filter(a=>a.approved).map(a=><option key={a.id} value={a.id}>{a.name} · {a.city}</option>)}</select></label>}
@@ -163,17 +192,31 @@ export default function Home() {
         <label>Search<input type="search" placeholder="City, agency or car" value={search} onChange={e=>setSearch(e.target.value)}/></label>
         <label>Pickup<input type="date" min={today()} value={dates.start} onChange={e=>setDates({...dates,start:e.target.value})}/></label>
         <label>Return<input type="date" min={dates.start||today()} value={dates.end} onChange={e=>setDates({...dates,end:e.target.value})}/></label>
-        <button className={styles.link} onClick={()=>setDates({start:"",end:""})}>Clear dates</button>
+        <button className={styles.link} onClick={()=>{setDates({start:"",end:""});setSearch("");filter({category:"",fuel:"",gearbox:"",maximum:"",seats:""});}}>Clear filters</button>
       </div>
+      <details><summary>More filters</summary><div className={styles.grid}>
+        {(["category","fuel","gearbox"] as const).map(key=><label key={key}>{key}
+          <select value={filters[key]} onChange={e=>filter({...filters,[key]:e.target.value})}>
+            <option value="">All</option>{[...new Set(cars.data?.map(c=>c[key]))].filter(Boolean).map(v=><option key={v}>{v}</option>)}
+          </select></label>)}
+        <label>Maximum MAD/day<input type="number" min="1" value={filters.maximum} onChange={e=>filter({...filters,maximum:e.target.value})}/></label>
+        <label>Minimum seats<input type="number" min="1" value={filters.seats} onChange={e=>filter({...filters,seats:e.target.value})}/></label>
+      </div></details>
       <p>{valid?days+" rental days · Morocco time":"Choose pickup and return dates to check availability and reserve (1–365 days)."}</p>
-      <div className={styles.grid}>{visible?.map(c=><article key={c.id}>
+      <div className={styles.grid+" "+styles.catalog}>{visible?.map(c=><article key={c.id}>
         <Gallery car={c} staff={staff} submit={submit}/>
         <small>{c.city} · {c.agency}</small>
         <h3>{c.brand} {c.model} · {c.model_year}</h3>
-        <p>{c.fuel} · {c.gearbox} · {formatKm(c.mileage_km)}</p>
         <strong>{formatMAD(c.daily_rate_mad)} / day</strong>
+        <details open={staff}><summary>Vehicle details</summary>
+        <p>{c.fuel} · {c.gearbox} · {formatKm(c.mileage_km)}</p>
         {c.category && <p>{c.category} · {c.seats} seats · {c.doors} doors</p>}
+        </details>
         {staff && <><p>{c.registration} · <strong>{c.status}</strong></p>
+          <div className={styles.row}>
+            <button onClick={()=>go("Intelligence",c.id)}>AI Analysis</button>
+            <button className={styles.link} onClick={()=>go("Expenses",c.id)}>Expenses</button>
+          </div>
           {["Available","Maintenance"].includes(c.status) &&
             <button className={styles.link} onClick={()=>submit("manage/vehicles/"+c.id+"/maintenance?start="+(c.status==="Available"),{},
               c.status==="Available"?"Vehicle moved to maintenance.":"Vehicle returned to service.")}>
@@ -181,28 +224,31 @@ export default function Home() {
           <div className={styles.row}><button className={styles.link} onClick={()=>{edit(c);window.scrollTo(0,0);}}>Edit</button>
           {["Available","Archived"].includes(c.status) && <button className={styles.link} onClick={()=>submit("manage/vehicles/"+c.id+"/toggle")}>{c.active?"Archive":"Restore"}</button>}</div></>}
         {valid && c.active && <form onSubmit={e=>{const fields=form(e);
-          if(confirm("Confirm reservation for "+formatMAD(days*c.daily_rate_mad)+"?"))
-            void submit("reservations",{...fields,...dates,vehicle:c.id,rate:c.daily_rate_mad},"Reservation confirmed.");}}>
+          if(confirm((staff?"Confirm reservation for ":"Request reservation for ")+formatMAD(days*c.daily_rate_mad)+"?"))
+            void submit("reservations",{...fields,...dates,vehicle:c.id,rate:c.daily_rate_mad},staff?"Reservation confirmed.":"Request sent. Check Reservations for agency approval.");}}>
           {staff && <label>Customer email<input required name="email" type="email"/></label>}
-          <button>Reserve · {formatMAD(days*c.daily_rate_mad)}</button>
+          <button>{staff?"Reserve":"Request booking"} · {formatMAD(days*c.daily_rate_mad)}</button>
         </form>}
       </article>)}</div>
       {visible?.length===0 && <p>No matching vehicles.</p>}
-    </section>
-    <section><h2>{staff?"Reservations":"My reservations"}</h2>
-      {bookings.data?.map(b=><article key={b.id}>
-        <div className={styles.row}><strong>{b.car} · {b.registration}</strong><small>{b.status}</small>{formatMAD(b.quoted_mad)}</div>
+    </section>}
+    {tab==="Calendar" && <Calendar bookings={bookings.data??[]} day={day} pick={setDay} today={today()}/>}
+    {["Calendar","Reservations","History","Reviews"].includes(tab) && <section>
+      <h2>{day||({History:"Locations précédentes",Reviews:"Locations terminées",Reservations:"Mes demandes",Calendar:"Toutes les réservations"} as Record<string,string>)[tab]}</h2>
+      {list?.map(b=><article key={b.id}>
+        <div className={styles.row}><strong>{b.car} · {b.registration}</strong><small>{b.status}</small>{b.quoted_mad?.toFixed(2)} MAD</div>
         <p>{b.start} → {b.finish} · {b.agency} · {b.full_name}</p>
-        <div className={styles.row}>
-          {b.status==="CONFIRMED" && (staff?b.finish>today():b.start>today()) &&
-            <button className={styles.link} onClick={()=>confirm("Cancel this reservation?") && submit("reservations/"+b.id+"/CANCELLED")}>Cancel reservation</button>}
-          {staff && b.status==="CONFIRMED" && b.start<=today() && b.finish>today() &&
-            <button onClick={()=>submit("reservations/"+b.id+"/ACTIVE")}>Check out</button>}
-          {staff && b.status==="ACTIVE" && <button onClick={()=>submit("reservations/"+b.id+"/COMPLETED")}>Mark returned</button>}
-        </div>
+        {b.stars && <p>{b.stars} / 5 · {b.comment}</p>}
+        {tab==="Reviews" && !b.stars && <form onSubmit={e=>void submit("reservations/"+b.id+"/review",form(e),"Review submitted.")}>
+          <label>Note<select name="stars" required defaultValue=""><option value="">Choisir une note</option>
+            {[5,4,3,2,1].map(n=><option key={n} value={n}>{n} / 5</option>)}</select></label>
+          <label>Commentaire<input name="comment" maxLength={500}/></label><button>Publier mon avis</button>
+        </form>}
+        <RentalActions b={b} staff={staff} admin={admin} today={today()} submit={submit}/>
       </article>)}
-      {bookings.data?.length===0 && <p>No reservations yet.</p>}
-    </section>
+      {list?.length===0 && <p>Aucune réservation.</p>}
+    </section>}
     </fieldset>
+    </Shell>
   </main>;
 }

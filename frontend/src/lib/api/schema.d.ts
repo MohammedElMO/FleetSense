@@ -393,6 +393,7 @@ export interface components {
         };
         /** FleetRequest */
         FleetRequest: {
+            years?: number;
             /** City */
             city: string;
             /** Budget */
@@ -1256,7 +1257,7 @@ export interface operations {
     };
     catalog_api_ai_optimizer_catalog_get: {
         parameters: {
-            query?: never;
+            query?: { expanded?: boolean };
             header?: never;
             path?: never;
             cookie?: never;

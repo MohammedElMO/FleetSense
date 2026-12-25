@@ -1,9 +1,22 @@
 name: fleetsense
 
 volumes:
+  document_keys:
   postgres16:
 
 services:
+  import-fleet:
+    image: postgres:16
+    profiles: ["demo"]
+    depends_on:
+      backend:
+        condition: service_healthy
+    environment:
+      PGPASSWORD: ${POSTGRES_ADMIN_PASSWORD:-local-admin-only}
+    volumes:
+      - ./data/processed/merged:/market:ro
+      - ./backend/demo:/demo:ro
+    command: ["psql", "-h", "postgres", "-U", "postgres", "-d", "fleetsense", "-v", "ON_ERROR_STOP=1", "-f", "/demo/import.sql"]
   mailpit:
     image: axllent/mailpit:v1.27
     ports:
@@ -25,6 +38,8 @@ services:
 
   backend:
     build: ./backend
+    volumes:
+      - document_keys:/app/keys
     environment:
       DB_URL: jdbc:postgresql://postgres:5432/fleetsense
       DB_USER: fleetsense
