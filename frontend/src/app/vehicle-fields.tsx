@@ -9,6 +9,7 @@ import styles from "./rentals.module.css";
 
 type Schema = components["schemas"];
 export type Details = {
+  fiscal_hp?:number|null;
   brand:string; model:string; model_year:number; registration:string; mileage_km:number;
   fuel:string; gearbox:string; daily_rate_mad:number; category:string|null;
   seats:number|null; doors:number|null; purchase_mad?:number|null; purchase_date?:string|null;
@@ -71,6 +72,7 @@ export function VehicleFields({car,agency,admin,today}:{
       {choices(catalog.data?.fuels??["Diesel","Petrol","Electrique","Hybrid","LPG"])}</select></label>
     <label>Gearbox<select required name="gearbox" value={gear} onChange={e=>setGear(e.target.value)}>
       <option value="">Select gearbox</option>{choices(catalog.data?.gearboxes??["Automatic","Manual"])}</select></label>
+    <label>Fiscal horsepower (CV)<input name="fiscal_hp" type="number" min="1" max="60" placeholder="Optional" defaultValue={car?.fiscal_hp??""}/></label>
     <label>Seats<input name="seats" type="number" min="1" max="20" required defaultValue={car?.seats??""}/></label>
     <label>Doors<input name="doors" type="number" min="1" max="8" required defaultValue={car?.doors??""}/></label>
     <label>Purchase price (MAD, optional)<input name="purchase_mad" type="number" min="0.01" step="0.01" defaultValue={car?.purchase_mad??""}/></label>

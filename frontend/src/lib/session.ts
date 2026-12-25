@@ -30,7 +30,13 @@ export async function api(path: string, data?: unknown): Promise<unknown> {
       415: "Choose a valid JPEG or PNG photo up to 20 megapixels.",
       403: "Your account needs verification or agency approval, or lacks permission.",
       404: "Record or verified customer email not found.",
-      409: "Conflict. Check for an existing account, duplicate plate, changed rate or unavailable dates.",
+      409: path.startsWith("auth/")?"This email may already be registered.":
+        /^manage\/vehicles(?:\/[0-9a-f-]+)?$/.test(path)?"That registration is already in your fleet. Check archived vehicles too.":
+        path.endsWith("/pay")?"This booking is already paid or no longer payable. Refresh your reservations.":
+        path.endsWith("/COMPLETED")?"Check the mileage, deposit deduction and reason, then refresh the rental.":
+        path.endsWith("/ACTIVE")?"Verify payment, pickup dates, deposit and mileage before checkout.":
+        path==="reservations"?"The rate or availability changed. Refresh the vehicle list.":
+        "The booking or vehicle status changed. Check existing reservations and refresh.",
     } as Record<number,string>)[res.status] ?? "Service unavailable. Please try again.");
   }
   const text = await res.text();

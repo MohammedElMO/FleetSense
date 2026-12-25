@@ -7,17 +7,36 @@ from fleetsense_ml.tasks.risk.simulate import Plan, simulate
 
 def plan(**changes):
     values = dict(
-        city="National", years=1, purchase=150000, rate=300, rate_low=300, rate_high=300,
-        days=240, days_low=240, days_high=240, loss=15000, insurance=6000,
-        maintenance=4000, parts=0, fuel=0, services=0, tax=700, other=4300,
-        variable=0, unexpected=0, lower_demand=False, higher_maintenance=False,
-        lower_rate=False, downtime=False, higher_fuel=False,
+        city="National",
+        years=1,
+        purchase=150000,
+        rate=300,
+        rate_low=300,
+        rate_high=300,
+        days=240,
+        days_low=240,
+        days_high=240,
+        loss=15000,
+        insurance=6000,
+        maintenance=4000,
+        parts=0,
+        fuel=0,
+        services=0,
+        tax=700,
+        other=4300,
+        variable=0,
+        unexpected=0,
+        lower_demand=False,
+        higher_maintenance=False,
+        lower_rate=False,
+        downtime=False,
+        higher_fuel=False,
     )
     return Plan(**(values | changes))
 
 
 def run(**changes):
-    return simulate(plan(**changes), np.ones((116,4)), np.ones((5,4)))
+    return simulate(plan(**changes), np.ones((116, 4)), np.ones((5, 4)))
 
 
 def test_matches_feature_five():
@@ -29,9 +48,16 @@ def test_matches_feature_five():
 
 
 def test_stress_and_tail():
-    r = run(lower_rate=True, lower_demand=True, higher_fuel=True, higher_maintenance=True,
-            downtime=True, fuel=5000, variable=10)
-    assert r.periods[0].mean == 138*(255-10)-31000-6000
+    r = run(
+        lower_rate=True,
+        lower_demand=True,
+        higher_fuel=True,
+        higher_maintenance=True,
+        downtime=True,
+        fuel=5000,
+        variable=10,
+    )
+    assert r.periods[0].mean == 138 * (255 - 10) - 31000 - 6000
     assert r.loss == 1 and r.cvar95 == r.var95 == -r.periods[0].mean
 
 
@@ -47,15 +73,15 @@ def test_reproducible_distribution():
 
 
 def test_hcp_effect():
-    history = np.ones((116,4))
-    factors = np.ones((5,4))
-    factors[0,0] = 1.1
-    assert simulate(plan(),history,factors).periods[0].mean == 41600
-    history[-12:,0] = 1.2
-    assert simulate(plan(),history,factors).periods[0].low < 41600
+    history = np.ones((116, 4))
+    factors = np.ones((5, 4))
+    factors[0, 0] = 1.1
+    assert simulate(plan(), history, factors).periods[0].mean == 41600
+    history[-12:, 0] = 1.2
+    assert simulate(plan(), history, factors).periods[0].low < 41600
 
 
-@pytest.mark.parametrize("args", [{"rate_low":301},{"days_high":366},{"purchase":0},{"years":6}])
+@pytest.mark.parametrize("args", [{"rate_low": 301}, {"days_high": 366}, {"purchase": 0}, {"years": 6}])
 def test_validation(args):
     with pytest.raises(ValidationError):
         plan(**args)

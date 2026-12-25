@@ -14,30 +14,30 @@
 
 :root {
   /* ── Surfaces ── */
-  --fs-canvas:         #F5F7FA;   /* workspace background */
+  --fs-canvas:         #f7f6f2;   /* workspace background */
   --fs-sidebar:        #FFFFFF;   /* navigation — pure white */
   --fs-surface:        #FFFFFF;   /* cards, inputs, overlays */
   --fs-surface-subtle: #F7F8FB;   /* inset surfaces, table hover */
   --fs-surface-hover:  #ECEEF3;   /* neutral hover */
 
   /* ── Borders ── */
-  --fs-border:         #E4E7EE;   /* decorative dividers */
+  --fs-border:         #dce2eb;   /* decorative dividers */
   --fs-border-control: #9299A6;   /* form control outlines */
 
   /* ── Typography ── */
-  --fs-text:           #111318;   /* primary — rich near-black */
-  --fs-text-secondary: #42484F;   /* supporting */
+  --fs-text:           #14294d;   /* primary — rich near-black */
+  --fs-text-secondary: #475c79;   /* supporting */
   --fs-text-muted:     #6B727D;   /* metadata, placeholders */
 
   /* ── Action (primary = graphite) ── */
-  --fs-primary:        #111318;
-  --fs-primary-hover:  #2C3038;
+  --fs-primary:        #14294d;
+  --fs-primary-hover:  #081337;
   --fs-primary-soft:   #EAF0FF;
-  --fs-primary-text:   #284FBA;
+  --fs-primary-text:   #19417d;
 
   /* ── Electric blue accent ── */
-  --fs-accent:         #3567DB;
-  --fs-accent-strong:  #284FBA;
+  --fs-accent:         #24539b;
+  --fs-accent-strong:  #19417d;
   --fs-accent-soft:    #EAF0FF;
   --fs-accent-hover:   #203C8F;
 
@@ -48,11 +48,11 @@
   --fs-warning-soft:   #FFF3D6;
   --fs-danger:         #A33039;
   --fs-danger-soft:    #FCEAEC;
-  --fs-info:           #284FBA;
+  --fs-info:           #19417d;
   --fs-info-soft:      #EAF0FF;
 
   /* ── Charts ── */
-  --fs-chart-blue:     #3567DB;
+  --fs-chart-blue:     #24539b;
   --fs-chart-blue-soft:#D5E2FF;
   --fs-chart-teal:     #3B9E96;
   --fs-chart-yellow:   #D4A820;
@@ -344,3 +344,10 @@
   transform: none;
   box-shadow: none;
 }
+
+/* Shared typography and contrast for the Model Lab and rental screens */
+:root {--fs-radius-card:20px;--fs-radius-control:12px;--fs-gold:#eab65f}
+[data-sidebar=header]{background:#14294d;color:#fff;border-bottom:3px solid var(--fs-gold)}
+[data-sidebar=header] a span{color:white}
+[data-sidebar=menu-button][data-active=true]{box-shadow:inset 3px 0 var(--fs-gold)}
+body {background:var(--fs-canvas);color:var(--fs-text)}

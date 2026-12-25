@@ -1,0 +1,12 @@
+﻿FleetSense local test photos. Resized and re-encoded as JPEG for the catalog. Same licenses apply.
+73184-B-6 / 1.jpg / M 93 https://creativecommons.org/licenses/by-sa/3.0/de/ https://commons.wikimedia.org/wiki/File:Renault_Clio_%28V%2C_Facelift%29_%E2%80%93_f_02092025.jpg
+73185-B-6 / 2.jpg / M 93 https://creativecommons.org/licenses/by-sa/3.0/de/ https://commons.wikimedia.org/wiki/File:Dacia_Duster_TCe_130_Extreme_%28III%29_%E2%80%93_f_13102024.jpg
+73186-B-6 / 3.jpg / M 93 https://creativecommons.org/licenses/by-sa/3.0/de/ https://commons.wikimedia.org/wiki/File:Peugeot_208_PureTech_130_EAT8_Allure_GT-Line_%28II%29_%E2%80%93_f_17102021.jpg
+73187-B-6 / 4.jpg / M 93 https://creativecommons.org/licenses/by-sa/3.0/de/ https://commons.wikimedia.org/wiki/File:Hyundai_Tucson_1.6_T-GDI_PHEV_Prime_%28IV%29_%E2%80%93_f_05072025.jpg
+73188-B-6 / 5.jpg / Vauxford https://creativecommons.org/licenses/by-sa/4.0/ https://commons.wikimedia.org/wiki/File:2020_Volkswagen_Golf_Style_1.5_Front.jpg
+city0.jpg / Chah.salah / CC0 https://creativecommons.org/publicdomain/zero/1.0/ / https://commons.wikimedia.org/wiki/File:Casa_finance_city_6_%28cropped%29.jpg
+city1.jpg / Holger Uwe Schmitt / CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/ / https://commons.wikimedia.org/wiki/File:%22Ein_lebendiger_Ort%2C_der_von_Touristen_und_Einheimischen_gleicherma%C3%9Fen_gesch%C3%A4tzt_wird%22._08.jpg
+city2.jpg / Petar Milošević / CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/ / https://commons.wikimedia.org/wiki/File:Rabat%2C_old_and_new_%28Mausoleum_of_Mohammed_V_and_new_Mohammed_VI_Tower_behind%3B_%D8%B6%D8%B1%D9%8A%D8%AD_%D9%85%D8%AD%D9%85%D8%AF_%D8%A7%D9%84%D8%AE%D8%A7%D9%85%D8%B3%29.jpg
+city3.jpg / Ifni95 / CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/ / https://commons.wikimedia.org/wiki/File:Tanger_cor.jpg
+city4.jpg / Holger Uwe Schmitt / CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/ / https://commons.wikimedia.org/wiki/File:%22Der_%C3%A4lteste_ummauerte_Teil_von_Fes%22._04.jpg
+city5.jpg / Abdeaitali / CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/ / https://commons.wikimedia.org/wiki/File:South_view_sea_side_from_Kasbah_of_Agadir_Oufella_%28cropped%29.jpg

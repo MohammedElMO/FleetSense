@@ -2,7 +2,13 @@
 # Everything Python runs through uv; everything also runs in Docker.
 
 UV        ?= uv
-.PHONY: train-turin
+.PHONY: train-turin showroom showroom-data test-web lint-web
+showroom-data:
+	docker compose run --rm --no-deps -v "$(CURDIR)/ml/src:/app/src:ro" -v "$(CURDIR)/release/models:/app/snapshot:ro" -e FLEETSENSE_SNAPSHOT=/app/snapshot -e PYTHONPATH=/app/src --entrypoint python trainer -m fleetsense_ml.data.showroom
+
+showroom: showroom-data
+	docker compose --profile demo run --rm import-fleet
+
 SUBMODELS ?=
 TRIALS    ?=
 RUN       ?=
@@ -62,14 +68,18 @@ front:            ## Next.js dev server on :3000
 gen-api:          ## Regenerate the typed client from the running API's OpenAPI
 	cd frontend && pnpm gen:api
 
-test:             ## pytest + vitest
+test: test-web    ## pytest + vitest
 	$(UV) run --directory ml pytest
+
+test-web:
 	cd frontend && pnpm test
 
-lint:             ## ruff + mypy + eslint + tsc
+lint: lint-web    ## ruff + mypy + eslint + tsc
 	$(UV) run --directory ml ruff check src tests
 	$(UV) run --directory ml ruff format --check src tests
 	$(UV) run --directory ml mypy src/fleetsense_ml/core src/fleetsense_ml/tasks
+
+lint-web:
 	cd frontend && pnpm lint && pnpm typecheck
 
 up:               ## Full stack in Docker (ml-api + frontend)

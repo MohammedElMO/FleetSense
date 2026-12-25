@@ -27,13 +27,13 @@ def build() -> None:
         entries.append((match, rows))
     entries.sort(key=lambda item: len(item[1]), reverse=True)
     selected = {}
-    for match, rows in [e for e in entries if e[0] is not None][:12] + entries:
+    for match, rows in [e for e in entries if e[0] is not None] + entries:
         row = rows.iloc[0]
         name = f"{row.make} {row.model}"
         if name in selected:
             continue
         selected[name] = (match, rows)
-        if len(selected) == 30:
+        if len(selected) == 75:
             break
     result = {}
     for city, market in rental.options.benchmarks.items():
@@ -45,7 +45,7 @@ def build() -> None:
                 make=row.make,
                 model=row.model,
                 year=int(row.year),
-                km=rows.km.median(),
+                km=round(rows.km.median()),
                 fuel=row.fuel,
                 gearbox=row.gearbox,
                 fiscal_hp=round(rows.fiscal_hp.median()),
@@ -75,7 +75,7 @@ def build() -> None:
         result[city] = candidates
     print(len(listings), len(selected), [(k, len(v)) for k, v in result.items()])
     print([(c["name"], c["matched"], c["price"]) for c in result["Casablanca"]][:12])
-    (paths.task_dir("optimizer") / "catalog.json").write_text(
+    (paths.task_dir("optimizer") / "expanded.json").write_text(
         json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf8"
     )
 

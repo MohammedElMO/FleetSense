@@ -1,4 +1,4 @@
-"""One-year integer fleet selection, using shared Feature 6 shocks."""
+"""One to five years of integer fleet selection, using shared Feature 6 shocks."""
 
 from typing import Annotated
 
@@ -37,6 +37,7 @@ class FleetRequest(BaseModel):
     city: str
     budget: int = Field(gt=0, le=1_000_000_000)
     maximum: int = Field(ge=1, le=100)
+    years: int = Field(default=1, ge=1, le=5)
     days: int = Field(ge=0, le=365)
     roi: int = Field(ge=0, le=1000)
     caution: int = Field(ge=0, le=100)
@@ -44,7 +45,7 @@ class FleetRequest(BaseModel):
     fixed: Money
     variable: Money
     unexpected: Money
-    bids: dict[str, Bid] = Field(min_length=1, max_length=30)
+    bids: dict[str, Bid] = Field(min_length=1, max_length=75)
 
 
 class Allocation(BaseModel):
@@ -75,7 +76,7 @@ def optimize(p: FleetRequest, history: np.ndarray, factors: np.ndarray) -> Fleet
     for b in p.bids.values():
         plan = Plan(
             city=p.city,
-            years=1,
+            years=p.years,
             purchase=b.price,
             loss=b.loss,
             rate=b.rate,
@@ -100,8 +101,8 @@ def optimize(p: FleetRequest, history: np.ndarray, factors: np.ndarray) -> Fleet
             higher_fuel=False,
         )
         cumulative, _, revenue, _ = paths(plan, history, factors)
-        profits.append(cumulative[:, 0])
-        revenues.append(revenue.mean())
+        profits.append(cumulative[:, -1])
+        revenues.append(revenue.sum(axis=1).mean())
     samples = np.asarray(profits)
     means = samples.mean(axis=1)
     tail = np.sort(samples, axis=1)[:, : N // 20].mean(axis=1)

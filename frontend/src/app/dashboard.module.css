@@ -1,0 +1,73 @@
+.shell {display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh;background:var(--fs-canvas)}
+.shell .side {background:#111928;color:white;padding:30px 18px;display:flex;flex-direction:column;gap:18px;height:100vh;position:sticky;top:0;overflow:auto}
+.logo,.side nav button,.side nav a,.exit,.period,.top,.top span,.stat,.item,.split,.heading,.shortcuts {display:flex;align-items:center;gap:12px}
+.logo {font-size:22px;font-weight:800;letter-spacing:-1px;padding:0 10px}
+.logo svg {color:#85acff}
+.role {color:#a5b2c7;text-transform:uppercase;font-size:11px;letter-spacing:.11em;margin:22px 10px 0}
+.side nav {display:grid;gap:6px}
+.shell .side button,.shell .side a {color:#d4ddec;background:transparent;padding:13px;border-radius:10px;font-size:14px;text-align:left;white-space:nowrap}
+.shell .side button:hover,.shell .side a:hover {background:#223148}
+.shell .side button[aria-current] {background:#275ae4;color:white}
+.shell .side a {margin-top:18px;color:#a6c2ff}
+.exit {margin-top:auto}
+.content {min-width:0;width:100%;max-width:1560px;padding:0 clamp(18px,3vw,48px) 40px;margin:auto;margin-top:0}
+.content fieldset {min-width:0}
+.top,.heading,.split,.item {justify-content:space-between;flex-wrap:wrap}
+.top {border-bottom:1px solid var(--fs-border);padding:18px 0;color:var(--fs-text-secondary);font-size:13px}
+.top i {font-style:normal;display:grid;place-items:center;background:#dce7ff;color:#1544ab;width:34px;height:34px;border-radius:50%;font-weight:700}
+.heading {margin:28px 0}
+.content .heading h1 {font-size:clamp(25px,3vw,36px);margin:0}
+.heading span,.stat,.item {color:var(--fs-text-secondary)}
+.period {background:white;border:1px solid var(--fs-border);border-radius:10px;padding:4px}
+.shell .period button,.shell .split button,.shell .shortcuts button {background:#edf3ff;color:#194bb6;padding:8px 12px;font-size:13px}
+.shell .period button {background:white;color:#24304a;padding:6px}
+.metrics,.panels,.days {display:grid;gap:16px;min-width:0}
+.metrics {grid-template-columns:repeat(4,minmax(0,1fr));margin:20px 0}
+.metrics>div {background:white;border:1px solid var(--fs-border);border-radius:16px;overflow-wrap:anywhere}
+.panels {grid-template-columns:1.6fr 1fr}
+.panels section {min-width:0}
+.bars {height:195px;background:repeating-linear-gradient(to top,#eef1f5 0 1px,transparent 1px 42px);display:flex;align-items:flex-end;justify-content:space-around;gap:8px}
+.bars>div {flex:1;display:grid;justify-items:center;gap:8px;font-size:12px}
+.bars>div>div {width:72%;max-width:54px;background:#a4bffc;border-radius:6px 6px 0 0}
+.bars>div:last-child>div {background:#275ae4}
+.stat,.item {padding:12px 0;border-bottom:1px solid var(--fs-border);overflow-wrap:anywhere}
+.stat i {width:9px;height:9px;border-radius:50%}
+.stat b {margin-left:auto}
+.item:last-child,.stat:last-child {border:0}
+.shortcuts {flex-wrap:wrap;margin-bottom:20px}
+.days {grid-template-columns:repeat(7,1fr);gap:5px;margin-top:20px}
+.days strong {padding:8px;text-align:center;color:#657287;font-size:12px}
+.shell .days button {background:#f7f9fd;border:1px solid var(--fs-border);color:var(--fs-text);min-height:80px;padding:8px;display:flex;flex-direction:column;align-items:flex-start;gap:5px}
+.shell .days button[data-today=true] {border-color:#2459dc}
+.shell .days button[aria-pressed=true] {background:#dfeaff}
+.days span,.days em {font-size:11px;color:#1851bd;font-style:normal}
+.days em {color:#046f59}
+.table {overflow:auto}
+.table table {width:100%;text-align:left;white-space:nowrap}
+.table th,.table td {padding:14px 10px;border-bottom:1px solid var(--fs-border)}
+@media(max-width:1150px){.metrics {grid-template-columns:1fr 1fr}.panels {grid-template-columns:1fr}}
+@media(max-width:850px){
+.shell {display:block}
+.shell .side {height:auto;position:relative;padding:14px;gap:10px}
+.side nav {display:flex;overflow-x:auto}
+.shell .side a {margin:0}
+.shell .side button,.shell .side a {padding:9px;font-size:13px}
+.role {display:none}
+.exit {position:absolute;top:10px;right:14px}
+.heading {margin:18px 0}
+.days {gap:2px}
+.shell .days button,.days strong {padding:4px;min-width:0;overflow-wrap:anywhere}
+.days span,.days em {font-size:10px}
+.metrics {gap:8px}
+.metrics>div {padding:12px}
+.bars {gap:2px}
+}
+
+
+.shell .side{background:#081337}
+.logo svg,.shell .side button[aria-current] svg{color:#eab65f}
+.shell .side button[aria-current]{background:#203966;box-shadow:inset 3px 0 #eab65f}
+.shell .top span i{background:#14294d;color:white}
+.shell .content .heading{background:linear-gradient(115deg,#081337,#203e6e);color:white;padding:clamp(16px,3vw,36px);border-radius:20px}
+.shell .content .heading span{color:#f6ce87}
+.shell .metrics>div{border-radius:18px;box-shadow:0 6px 20px #14294d08}
