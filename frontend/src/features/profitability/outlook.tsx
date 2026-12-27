@@ -78,10 +78,10 @@ export function Outlook({ plan }: { plan: typeof example }) {
       </table>
     </div>
     <p className="mb-3 text-xs leading-relaxed">¹ Profit if prices stay fixed. Adjusted profit applies projected changes since August 2026 to your maintenance, parts, fuel and vehicle service budgets. Year 1 uses August 2027 prices. Other assumptions stay fixed. Total depreciation is capped at vehicle value. Fuel forecasts are especially uncertain.</p>
-    <a className="my-4 block rounded-xl bg-[var(--fs-primary)] px-4 py-3 text-center text-sm font-semibold text-white"
-      href={"/lab/risk?" + new URLSearchParams(Object.entries({...plan, city, years}).map(([k,v]) => [k,String(v)]))}>
+    <button type="button" className="my-4 block rounded-xl bg-[var(--fs-primary)] px-4 py-3 text-center text-sm font-semibold text-white"
+      onClick={()=>location.assign("/?scenario=risk&" + new URLSearchParams(Object.entries({...plan, city, years}).map(([k,v]) => [k,String(v)])))}>
       Test this plan in Risk Simulator →
-    </a>
+    </button>
     <label className="text-sm">Historical prices
       <select className="fs-input fs-select w-full" value={code} onChange={e => setCode(e.target.value)}>
         {Object.entries(categories).map(([k,v]) => <option key={k} value={k}>{v}</option>)}

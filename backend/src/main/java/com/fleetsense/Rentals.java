@@ -42,9 +42,84 @@ class Rentals {
     @GetMapping("/vehicles")
     List<Map<String,Object>> vehicles(@AuthenticationPrincipal Account u,
             @RequestParam(required=false) LocalDate start,@RequestParam(required=false) LocalDate end) {
+        return inventory(u,start,end,null).items();
+    }
+
+    record Page(List<Map<String,Object>> items,long total,BigDecimal minimum) {}
+
+    @GetMapping("/public/catalog")
+    Page catalog(@RequestParam(required=false) LocalDate start,@RequestParam(required=false) LocalDate end,
+                 @RequestParam Map<String,String> filters){
+        return inventory(new Account(null,"","","CUSTOMER",null),start,end,filters);
+    }
+
+    @GetMapping("/customer/selection")
+    Page selections(@AuthenticationPrincipal Account u,@RequestParam(required=false) LocalDate start,
+                    @RequestParam(required=false) LocalDate end,@RequestParam Map<String,String> filters){
+        CustomerJourney.customer(u);
+        return inventory(u,start,end,filters);
+    }
+
+    @GetMapping("/manage/simulation")
+    Page simulation(@AuthenticationPrincipal Account u,@RequestParam(required=false) LocalDate start,
+                    @RequestParam(required=false) LocalDate end,@RequestParam Map<String,String> filters){
+        return inventory(u,start,end,filters);
+    }
+
+    @GetMapping("/manage/simulation/summary")
+    List<Map<String,Object>> summary(@AuthenticationPrincipal Account u){
+        return db.queryForList("""
+            select b.city,count(*) total,count(*) filter(where v.active) active,
+            count(*) filter(where simulation_rate='model') modeled,
+            count(*) filter(where simulation_rate='near') approximate,
+            count(*) filter(where simulation_rate='median') fallback,
+            round(avg(daily_rate_mad)) average from vehicles v join branches b on v.branch_id=b.id
+            where v.simulation_listing is not null and (? or v.agency_id=?) group by b.city order by b.city
+            """,u.role().equals("ADMIN"),u.agency());
+    }
+
+    @GetMapping("/public/catalog/options")
+    Map<String,List<String>> options(){
+        var result=new HashMap<String,List<String>>();
+        db.query("""
+            select distinct b.city,br.name brand,a.name agency,v.fuel,v.gearbox,c.name category
+            from vehicles v join branches b on b.id=v.branch_id join agencies a on a.id=v.agency_id
+            join vehicle_models m on m.id=v.model_id join vehicle_brands br on br.id=m.brand_id
+            left join vehicle_categories c on c.id=v.category_id where a.approved and v.active
+            """, (org.springframework.jdbc.core.RowCallbackHandler) rs->{
+                for(String k:List.of("city","brand","agency","fuel","gearbox","category")){
+                    String value=rs.getString(k);
+                    var values=result.computeIfAbsent(k,x->new ArrayList<>());
+                    if(value!=null&&!values.contains(value))values.add(value);
+                }
+            });
+        result.values().forEach(Collections::sort);
+        return result;
+    }
+
+    Map<String,List<String>> searchTerms(){
+        var values=new HashMap<String,List<String>>();
+        for(String key:List.of("brand","model","city","category")){
+            String query=switch(key){
+                case "brand" -> "select distinct name from vehicle_brands";
+                case "model" -> "select distinct name from vehicle_models";
+                case "city" -> "select distinct b.city from branches b join agencies a on a.id=b.agency_id where a.approved";
+                default -> "select distinct name from vehicle_categories";
+            };
+            values.put(key,db.queryForList(query,String.class));
+        }
+        return values;
+    }
+
+    List<Map<String,Object>> bookingCounts(Account u){
+        return db.queryForList("select status,count(*) total from reservations where kind='RENTAL' and (? or agency_id=?) group by status order by status",
+            u.role().equals("ADMIN"),u.agency());
+    }
+
+    private Page inventory(Account u, LocalDate start, LocalDate end, Map<String,String> filters){
         boolean customer=u.role().equals("CUSTOMER");
         String sql="""
-            select v.id,v.agency_id,a.name agency,b.city,br.name brand,m.name model,v.model_year,
+            select v.id,v.agency_id,a.name agency,b.city,b.latitude,b.longitude,br.name brand,m.name model,v.model_year,
             (select round(avg(w.stars),1) from reviews w join reservations rr on rr.id=w.reservation_id
               where rr.vehicle_id=v.id and rr.status='COMPLETED') rating,
             (select i.id from vehicle_images i where i.vehicle_id=v.id and i.position=0 and i.jpeg is not null) photo,
@@ -59,10 +134,10 @@ class Rentals {
               when exists(select from reservations r where r.vehicle_id=v.id and r.status in ('PENDING','CONFIRMED')
                 and now()>=starts_at and now()<ends_at) then 'Reserved'
               else 'Available' end status,
-            v.mileage_km,v.gearbox,v.fuel,v.daily_rate_mad,v.active
+            v.mileage_km,v.gearbox,v.fuel,v.daily_rate_mad,v.active,v.simulation_rate,v.rate_city,v.rate_year
             """+(customer?"":",v.registration,v.fiscal_hp,v.purchase_mad,v.purchase_date::text purchase_date")+"""
              from vehicles v join vehicle_models m on m.id=v.model_id join vehicle_brands br on br.id=m.brand_id
-             join branches b on b.id=v.branch_id join agencies a on a.id=v.agency_id where a.approved
+             join branches b on b.id=v.branch_id join agencies a on a.id=v.agency_id left join vehicle_categories cat on cat.id=v.category_id where a.approved
             """;
         var args=new ArrayList<Object>();
         if(customer) sql+=" and v.active and not exists(select from reservations r where r.vehicle_id=v.id and r.kind='MAINTENANCE' and r.status='ACTIVE' and now()>=starts_at and now()<ends_at)";
@@ -75,7 +150,81 @@ class Rentals {
                 """;
             args.add(midnight(end)); args.add(midnight(start));
         }
-        return db.queryForList(sql+" order by br.name,m.name,v.id",args.toArray());
+        if(filters==null){
+            sql+=" and v.simulation_listing is null order by br.name,m.name,v.id";
+            return new Page(db.queryForList(sql,args.toArray()),0,null);
+        }
+        if(!customer)sql+=" and v.simulation_listing is not null";
+        var columns=Map.of("city","lower(b.city)=lower(?)","brand","br.name=?","category","cat.name=?",
+            "agency","a.name=?","fuel","v.fuel=?","gearbox","v.gearbox=?","id","v.id::text=?");
+        for(var entry:columns.entrySet()){
+            String value=filters.get(entry.getKey());
+            if(value!=null&&!value.isBlank()){
+                sql+=" and "+entry.getValue();
+                args.add(value);
+            }
+        }
+        String query=filters.getOrDefault("q","").strip();
+        if(query.length()>120)throw new ResponseStatusException(BAD_REQUEST);
+        if(!query.isEmpty()){
+            sql+=" and strpos(lower(replace(br.name||' '||m.name||' '||a.name||' '||b.city"+
+                (customer?"":"||' '||v.registration")+",'_',' ')),lower(?))>0";
+            args.add(query);
+        }
+        int page;
+        try{
+            page=Integer.parseInt(filters.getOrDefault("page","0"));
+            if(page<0||page>100000)throw new NumberFormatException();
+            for(String field:List.of("price","seats")){
+                String value=filters.getOrDefault(field,"");
+                if(!value.isBlank()){
+                    if(!value.matches("[0-9]{1,10}(\\.[0-9]{1,2})?"))throw new NumberFormatException();
+                    sql+=field.equals("price")?" and v.daily_rate_mad<=?":" and v.seats>=?";
+                    args.add(new BigDecimal(value));
+                }
+            }
+        }catch(NumberFormatException ex){throw new ResponseStatusException(BAD_REQUEST);}
+        String preference=null;
+        if(customer && u.id()!=null){
+            if("favorites".equals(filters.get("view"))){
+                sql+=" and exists(select from favorite_vehicles f where f.user_id=? and f.vehicle_id=v.id)";
+                args.add(u.id());
+            }else{
+                var history=db.queryForList("""
+                    select v.model_id,m.brand_id,v.category_id,v.gearbox,v.daily_rate_mad
+                    from reservations r join customer_profiles p on r.customer_id=p.id
+                    join vehicles v on v.id=r.vehicle_id join vehicle_models m on m.id=v.model_id
+                    where p.user_id=? and r.status='COMPLETED' order by r.ends_at desc limit 1
+                    """,u.id());
+                if(history.isEmpty())return new Page(List.of(),0,null);
+                var last=history.getFirst();
+                preference="(case when m.brand_id=? then 3 else 0 end + case when v.category_id=? then 3 else 0 end"
+                    +" + case when v.gearbox=? then 2 else 0 end + case when v.model_id=? then 1 else 0 end) desc,"
+                    +"abs(v.daily_rate_mad-?)";
+                var ranking=Arrays.asList(last.get("brand_id"),last.get("category_id"),
+                   last.get("gearbox"),last.get("model_id"),last.get("daily_rate_mad"));
+                var stats=db.queryForMap("select count(*) n,min(v.daily_rate_mad) price"+sql.substring(sql.indexOf(" from vehicles v join")),args.toArray());
+                args.addAll(ranking);
+                var picks=db.queryForList(sql+" order by "+preference+",v.id limit 3",args.toArray());
+                return new Page(picks,((Number)stats.get("n")).longValue(),(BigDecimal)stats.get("price"));
+            }
+        }
+        String from=sql.substring(sql.indexOf(" from vehicles v join"));
+        var stats=db.queryForMap("select count(*) n,min(v.daily_rate_mad) price"+from,args.toArray());
+        String order=switch(filters.getOrDefault("sort","")){
+            case "recent" -> "v.model_year desc,v.daily_rate_mad";
+            case "price" -> "v.daily_rate_mad";
+            default -> customer?"row_number() over(partition by v.model_id order by v.daily_rate_mad,v.id),v.daily_rate_mad":"br.name,m.name";
+        };
+        args.add(page*12);
+        // Scope and rank IDs before fetching photos, reviews and current status.
+        // Ordinality keeps the original order even for the per-model window ranking.
+        String projection=sql.substring(0,sql.indexOf(" where a.approved"));
+        String pageSql="with picked as (select * from unnest(array(select v.id"+from+
+            " order by "+order+",v.id limit 12 offset ?)) with ordinality as page(id,pos)) "+
+            projection+" join picked on picked.id=v.id order by picked.pos";
+        var items=db.queryForList(pageSql,args.toArray());
+        return new Page(items,((Number)stats.get("n")).longValue(),(BigDecimal)stats.get("price"));
     }
 
     record Car(UUID agency_id,@NotBlank @Size(max=60) String brand,@NotBlank @Size(max=80) String model,
@@ -110,7 +259,7 @@ class Rentals {
             values(?,?,?,?,?,?,?,?,?) returning id
             """,UUID.class,agency,branches.getFirst(),model,c.registration.trim(),c.model_year,c.mileage_km,c.fuel,c.gearbox,c.daily_rate_mad);
         else if(db.update("""
-            update vehicles set model_id=?,registration=?,model_year=?,mileage_km=?,fuel=?,gearbox=?,daily_rate_mad=?
+            update vehicles set model_id=?,registration=?,model_year=?,mileage_km=?,fuel=?,gearbox=?,daily_rate_mad=?,simulation_rate=case when simulation_listing is not null then 'manual' end
             where id=? and agency_id=?
             """,model,c.registration.trim(),c.model_year,c.mileage_km,c.fuel,c.gearbox,c.daily_rate_mad,id,agency)==0)
             throw new ResponseStatusException(NOT_FOUND);
@@ -193,7 +342,10 @@ class Rentals {
     @GetMapping("/reservations")
     List<Map<String,Object>> bookings(@AuthenticationPrincipal Account u) {
         String sql="""
-            select r.id,r.status,r.quoted_mad,review.stars,review.comment,v.mileage_km,
+            select r.id,r.status,r.quoted_mad,v.daily_rate_mad,r.extension_of,
+            r.proposed_start::text,r.proposed_end::text,r.proposed_total,c.signed_at is not null as signed,
+            exists(select from reservations ext where ext.extension_of=r.id and ext.status in ('PENDING','CONFIRMED','ACTIVE')) as extended,
+            review.stars,review.comment,v.mileage_km,
             coalesce(c.deposit_due,0) deposit_due,d.status deposit_status,d.deduction,d.reason,
             pay.method,pay.status payment_status,
             exists(select from rental_documents where reservation_id=r.id and kind='CIN') cin,
@@ -202,7 +354,11 @@ class Rentals {
             ret.mileage_km return_km,ret.fuel_percent return_fuel,ret.notes return_notes,
             (starts_at at time zone 'Africa/Casablanca')::date::text as start,
             (ends_at at time zone 'Africa/Casablanca')::date::text as finish,p.full_name,
-            br.name||' '||m.name as car,a.name agency,v.registration
+            br.name||' '||m.name as car,a.name agency,v.registration,
+            v.id as vehicle_id,br.name brand,m.name model,v.model_year,
+            (select name from vehicle_categories where id=v.category_id) category,
+            (select i.id from vehicle_images i where i.vehicle_id=v.id and i.jpeg is not null
+             order by i.position limit 1) as vehicle_image
             from reservations r join customer_profiles p on p.id=r.customer_id join vehicles v on v.id=r.vehicle_id
             left join reviews review on review.reservation_id=r.id
             left join rental_contracts c on c.reservation_id=r.id

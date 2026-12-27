@@ -10,3 +10,5 @@ city2.jpg / Petar Milošević / CC BY-SA 4.0 https://creativecommons.org/license
 city3.jpg / Ifni95 / CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/ / https://commons.wikimedia.org/wiki/File:Tanger_cor.jpg
 city4.jpg / Holger Uwe Schmitt / CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/ / https://commons.wikimedia.org/wiki/File:%22Der_%C3%A4lteste_ummauerte_Teil_von_Fes%22._04.jpg
 city5.jpg / Abdeaitali / CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/ / https://commons.wikimedia.org/wiki/File:South_view_sea_side_from_Kasbah_of_Agadir_Oufella_%28cropped%29.jpg
+
+studio.png — AI-generated generic vehicle illustrations created for FleetSense. Not photographs of the advertised vehicles.

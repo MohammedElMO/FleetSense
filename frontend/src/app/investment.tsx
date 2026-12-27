@@ -1,5 +1,7 @@
 "use client";
 
+import {Assistant,match} from "@/features/recommendations/assistant";
+import {Market} from "@/features/recommendations/market";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ErrorState, KpiCard, LoadingState, ModelCard } from "@/design-system";
@@ -12,8 +14,7 @@ type Schema = components["schemas"];
 type Car = Schema["Vehicle"];
 type Bid = Schema["Bid"];
 type Catalog = Record<string,Car[]>;
-const defaults = {budget:1000000,maximum:7,roi:15,days:240,maintenance:4000,fixed:11000,
-  variable:0,unexpected:6000,caution:25};
+import {investmentDefaults as defaults} from "@/features/recommendations/investment-defaults";
 const groups = ["All categories","SUV","Van","Passenger car"];
 function category(name:string) {
   if (/Tiguan|Range Rover|Tucson|Duster|Qashqai|Touareg|3008|Kuga|stepway/i.test(name)) return groups[1];
@@ -21,11 +22,12 @@ function category(name:string) {
   return groups[3];
 }
 
-function Dashboard({catalog,initialCity}:{catalog:Catalog;initialCity?:string}) {
+function Dashboard({catalog,initialCity,expanded}:{catalog:Catalog;initialCity?:string;expanded:boolean}) {
   const [city,setCity]=useState(Object.keys(catalog).find(k=>k.toLowerCase()===initialCity?.toLowerCase())??"Casablanca");
   const [years,setYears]=useState(1);
   const [brand,setBrand]=useState("");
   const [group,setGroup]=useState(groups[0]);
+  const [marketFilters,setMarketFilters]=useState({fuel:"",gearbox:""});
   const [matched,setMatched]=useState(false);
   const [plan,setPlan]=useState(defaults);
   const [edits,setEdits]=useState<Record<string,Bid>>({});
@@ -59,6 +61,22 @@ function Dashboard({catalog,initialCity}:{catalog:Catalog;initialCity?:string}) 
   const r=run.data;
   const loss=r?.allocations.reduce((sum,a)=>sum+a.units*Math.min(bids[a.name].price,years*bids[a.name].loss),0)??0;
   return <div className="space-y-5">
+    {expanded&&<>
+      <Assistant invest apply={values=>{
+        const market=values.city?match(Object.keys(catalog),values.city):city;
+        if(!market)return "Ville hors catalogue. Choisissez une ville prise en charge.";
+        const make=values.brand?match(catalog[market].map(v=>v.make),values.brand):"";
+        if(make==null)return "Marque absente du catalogue d’investissement.";
+        if(!values.fuel&&!values.gearbox&&!values.city&&!values.budget&&!values.years&&!make&&values.category!=="SUV")return "Indiquez un budget, une ville ou une durée.";
+        const budget=values.budget??plan.budget;
+        setCity(market);setYears(values.years??years);setBrand(make);
+        setGroup(values.category==="SUV"?"SUV":groups[0]);
+        setMarketFilters({fuel:values.fuel??"",gearbox:values.gearbox??""});
+        setPlan({...plan,budget});
+        return "Plan · "+[market,formatMAD(budget),(values.years??years)+" an(s)",make,values.category==="SUV"?"SUV":""].filter(Boolean).join(" · ")+". Vérifiez les paramètres ci-dessous. Ouvrez Marché automobile pour la sélection par énergie et boîte.";
+      }}/>
+      {Number.isSafeInteger(plan.budget)&&plan.budget>0&&<Market key={JSON.stringify([brand,city,plan.budget,marketFilters])} {...plan} initial={marketFilters} city={city} years={years} brand={brand}/>}
+    </>}
     <p>Compare sample purchases, independent of your existing fleet. All returns are cumulative over the selected period.
       Annual depreciation repeats up to the purchase price. Rates and demand ranges stay constant. Review city medians and zero depreciation before deciding.</p>
     <div className="grid items-start gap-5 lg:grid-cols-[2fr_3fr]">
@@ -165,6 +183,6 @@ export function Planner({initialCity,expanded=false}:{initialCity?:string;expand
   if(catalog.isError)return <ErrorState message={catalog.error.message} onRetry={()=>catalog.refetch()}/>;
   return <>
     {expanded&&<p>{catalog.data.Casablanca.length} vehicle options per city. Catalog estimates are separate from your agency inventory.</p>}
-    <Dashboard catalog={catalog.data} initialCity={initialCity}/>
+    <Dashboard catalog={catalog.data} initialCity={initialCity} expanded={expanded}/>
   </>;
 }

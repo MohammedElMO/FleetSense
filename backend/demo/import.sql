@@ -15,6 +15,11 @@ DO $$ BEGIN
  END IF;
 END $$;
 INSERT INTO demo.market SELECT * FROM incoming ON CONFLICT DO NOTHING;
+DO $check$ BEGIN
+ IF EXISTS(SELECT * FROM incoming EXCEPT SELECT * FROM demo.market) THEN
+   RAISE EXCEPTION 'Existing snapshot differs';
+ END IF;
+END $check$;
 CREATE TEMP VIEW selected AS
  SELECT i.*,s.city rental_city,s.category,s.photo,s.rate,s.reference,s.matched,
  md5('fs-demo-agency-'||s.city)::uuid aid,md5('fs-demo-branch-'||s.city)::uuid bid,
@@ -35,4 +40,6 @@ CREATE TABLE IF NOT EXISTS demo.origins(vehicle uuid PRIMARY KEY REFERENCES vehi
  listing integer REFERENCES demo.market, photo integer, reference text, matched boolean);
 INSERT INTO demo.origins SELECT vid,listing,photo,reference,matched FROM selected ON CONFLICT DO NOTHING;
 SELECT count(*) AS rental_cars FROM demo.origins;
+GRANT USAGE ON SCHEMA demo TO fleetsense;
+GRANT SELECT ON demo.market TO fleetsense;
 COMMIT;

@@ -41,6 +41,10 @@ services:
     volumes:
       - document_keys:/app/keys
     environment:
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      GROQ_MODEL: ${GROQ_MODEL:-openai/gpt-oss-20b}
+      OLLAMA_URL: ${OLLAMA_URL:-http://host.docker.internal:11434}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5:1.5b}
       DB_URL: jdbc:postgresql://postgres:5432/fleetsense
       DB_USER: fleetsense
       DB_PASSWORD: ${DB_PASSWORD:-local-fleetsense-only}

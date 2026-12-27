@@ -140,3 +140,16 @@ Same as `AGENTS.md` section 7, plus:
 - Loading, empty, error states present.
 - Mobile layout: sidebar collapses to drawer, one-column forms.
 - Typecheck (`pnpm typecheck`) and lint (`pnpm lint`) pass.
+
+### FleetSense identity and vehicle visuals
+
+Use FleetLogo for branded navigation and FleetMark for compact headers. The browser icon uses the same navy, white and gold road mark. Dashboard base colors are navy and gold. Teal denotes agency operations, blue denotes administration and warm gold denotes customer trips.
+
+VehicleVisual accepts a car and an optional authorized upload URL. Prefer the agency photo. On missing or broken images use the year-gated licensed model example then the stable 4×4 AI illustration sheet. Keep illustrative labels visible. Never claim that the generated vehicle depicts the individual registration. Storefront comparison, results, vehicle details and dashboard cards share this component.
+
+## Dashboard simulations
+FeaturePage renders the business explanation, optional view switcher and interactive calculator in the existing role shell. Keep model cards and training diagnostics in technical reports. Use the scenario registry for staff tools. No separate design system or Lab route is exposed.
+
+### Copilot and catalog
+
+Keep the source and consent text visible beside the Copilot question. Use a compact checkbox and separate the expandable filters from the question form. Keep the risk caveat visible when two investment scenarios produce the same selection.

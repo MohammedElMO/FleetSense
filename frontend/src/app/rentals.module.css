@@ -50,3 +50,11 @@
 .root.workspace :is(input,select){background:#f8f9fb;border-color:#dce2eb;border-radius:12px}
 .root.workspace button{border-radius:12px}
 .root.workspace th{color:#52617a;font-size:12px;font-weight:700;background:#f5f6f8}
+
+.empty{padding:30px 12px;text-align:center;background:#f6f8fc;border-radius:14px;margin-top:16px}
+.workspace .catalog article h3{margin-top:14px}
+.workspace .catalog article{display:flex;flex-direction:column;gap:5px}
+.workspace .catalog article .row{gap:8px}
+.workspace .catalog article .row button{font-size:12px;padding:9px}
+.workspace section>article{border-color:#e0e7ef}
+.root.auth .login .link{padding:0;color:#12294f}

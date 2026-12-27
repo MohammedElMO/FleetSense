@@ -4,6 +4,9 @@ export type Car = Details & {
   photos:string; status:string; id:string; agency_id:string; agency:string; city:string; active:boolean;
 };
 export type Booking = {
+  daily_rate_mad:number;proposed_start:string|null;proposed_end:string|null;proposed_total:number|null;
+  signed:boolean;extension_of:string|null;extended:boolean;
+  vehicle_id:string;brand:string;model:string;model_year:number;category:string|null;vehicle_image:string|null;
   deposit_due:number;deposit_status:string|null;deduction:number|null;reason:string|null;
   payment_status:string|null;method:string|null;cin:boolean;licence:boolean;mileage_km:number;
   pickup_km:number|null;pickup_fuel:number|null;pickup_notes:string|null;

@@ -1,0 +1,4 @@
+# Role-scoped retrieval
+Use a separate disposable pgvector PostgreSQL 16 instance for multilingual guidance embeddings. This avoids migration of the existing rental database. CPU inference uses sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2 via Text Embeddings Inference. Only curated strings are embedded for storage. A role allowlist restricts candidate IDs before ranking by lexical overlap plus cosine similarity. On failure, lexical scoring remains available.
+
+The server selects pre-defined SQL operations for live facts. Customers use catalog dates and filters. Staff see scoped active fleet metrics and an optional historical shortlist. No generated SQL. Only opt-in questions and matching curated passages reach the model. Reject unknown citations and keep numerical output in deterministic source rows. The generated narrative is unverified and labeled. This is retrieval and inference, with no trained investment ranker.

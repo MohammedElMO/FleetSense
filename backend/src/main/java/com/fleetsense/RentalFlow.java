@@ -73,7 +73,7 @@ class RentalFlow {
     }
 
     private void state(UUID id,String status) {
-        db.update("update reservations set status=? where id=?",status,id);
+        db.update("update reservations set status=?,proposed_start=null,proposed_end=null,proposed_total=null where id=?",status,id);
         if(Set.of("ACTIVE","COMPLETED","REJECTED","CANCELLED").contains(status))
             db.update("delete from rental_documents where reservation_id=?",id);
     }
@@ -108,6 +108,7 @@ class RentalFlow {
         if(customer(user)!=demo) throw new ResponseStatusException(FORBIDDEN);
         var t=access.lock(user,id);
         require(t.status().equals("CONFIRMED")&&!t.expired());
+        require(!db.queryForObject("select proposed_start is not null from reservations where id=?",Boolean.class,id));
         var c=contract(t,BigDecimal.ZERO);
         require(!db.queryForObject("select exists(select from payments where contract_id=? and status='PAID')",Boolean.class,c.id()));
         db.update("""
@@ -121,6 +122,7 @@ class RentalFlow {
                 @RequestParam(defaultValue="false") boolean refundRecorded) {
         var t=access.lock(user,id);
         require(Set.of("PENDING","CONFIRMED").contains(t.status())&&(!customer(user)||t.future()||t.status().equals("PENDING")));
+        require(!db.queryForObject("select exists(select from reservations where extension_of=? and status in ('PENDING','CONFIRMED','ACTIVE'))",Boolean.class,id));
         boolean real=db.queryForObject("""
             select exists(select from payments p join rental_contracts c on c.id=p.contract_id
              where c.reservation_id=? and p.status='PAID' and p.method is distinct from 'DEMO')

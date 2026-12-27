@@ -254,6 +254,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/ai/optimizer/market": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Market
+         * @description One physical unit per historical record. Values are illustrative scenarios.
+         */
+        post: operations["market_api_ai_optimizer_market_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -393,13 +413,17 @@ export interface components {
         };
         /** FleetRequest */
         FleetRequest: {
-            years?: number;
             /** City */
             city: string;
             /** Budget */
             budget: number;
             /** Maximum */
             maximum: number;
+            /**
+             * Years
+             * @default 1
+             */
+            years: number;
             /** Days */
             days: number;
             /** Roi */
@@ -501,6 +525,55 @@ export interface components {
             rmse: number;
             /** Coverage */
             coverage: number;
+        };
+        /** Listing */
+        Listing: {
+            /** Listing */
+            listing: number;
+            /** Make */
+            make: string;
+            /** Model */
+            model: string;
+            /** Price */
+            price: number;
+            /** Year */
+            year: number;
+            /** Km */
+            km: number;
+            /** Fuel */
+            fuel: string;
+            /** Gearbox */
+            gearbox: string;
+        };
+        /** MarketPlan */
+        MarketPlan: {
+            /** City */
+            city: string;
+            /** Budget */
+            budget: number;
+            /** Maximum */
+            maximum: number;
+            /**
+             * Years
+             * @default 1
+             */
+            years: number;
+            /** Days */
+            days: number;
+            /** Roi */
+            roi: number;
+            /** Caution */
+            caution: number;
+            /** Maintenance */
+            maintenance: number;
+            /** Fixed */
+            fixed: number;
+            /** Variable */
+            variable: number;
+            /** Unexpected */
+            unexpected: number;
+            /** Listings */
+            listings: components["schemas"]["Listing"][];
         };
         /**
          * ModelCardResponse
@@ -1257,7 +1330,9 @@ export interface operations {
     };
     catalog_api_ai_optimizer_catalog_get: {
         parameters: {
-            query?: { expanded?: boolean };
+            query?: {
+                expanded?: boolean;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -1273,6 +1348,15 @@ export interface operations {
                     "application/json": {
                         [key: string]: components["schemas"]["Vehicle"][];
                     };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -1297,6 +1381,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FleetResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    market_api_ai_optimizer_market_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MarketPlan"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
             /** @description Validation Error */
