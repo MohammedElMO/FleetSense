@@ -1,3 +1,12 @@
+# Current dashboard architecture (supersedes historic Lab references)
+
+Staff inspections use frontend/src/app/damage-review.tsx through the existing
+Spring proxy to POST /api/ai/damage/detect. The optional third-party ONNX
+champion is a CPU inference exception to the joblib training convention.
+See docs/reports/feature-16-damage.md for setup, attribution and validation.
+
+As of Phase 6 the authenticated dashboard replaces all Lab routes and monitoring UI. Add staff tools under frontend/src/features/scenarios and register them in index.tsx. Use /?scenario=resale through the dashboard shell. Keep role checks in Spring and technical diagnostics in docs. Frontend checks use make test-web and make lint-web. Insights.java serves scoped active-fleet summaries and limited city guidance. Historical portfolios compare a second protection weight and can be printed to PDF.
+
 # AGENTS.md — read this first
 
 The map of FleetSense for humans and AI agents. It describes the project **as
@@ -367,3 +376,36 @@ it in sections as milestones land (data → v1 train → served → v2 train).
 The Compose stack uses Spring Boot and PostgreSQL 16 for accounts, vehicles and reservations. Next proxies to Spring, which protects the AI routes for agencies and administrators. Features 5–7 are implemented. The shared public/customer browser lives in frontend/src/features/storefront. Anonymous GET access is limited to /api/public/vehicles and /api/public/photos/{id} for the catalog. Keep uploads, internal purchase information, plates and bookings private.
 
 Use make showroom-data to export the offline catalog and six-city sample via the trainer. Use make showroom after make up for opt-in local demo seeding. The data package entry point is fleetsense_ml.data.showroom, with the transactional PostgreSQL import in backend/demo/import.sql. Keep market.csv and fleet.csv private and generated. Demo agencies are managed by the local admin. Image licenses live in frontend/public/maroc/CREDITS.txt. Use make test-web and make lint-web for the web portion of make test and make lint. See RUN.md.
+
+### Local recommendations
+Spring Recommendations.java exposes POST /api/recommendations/criteria for authenticated users and GET /api/manage/market for staff. The former sends only the user's request and extraction instructions to local Ollama. Market search uses parameterized SQL over demo.market. frontend/src/features/recommendations shares analysis with the dashboard. Keep prices, availability, risk and portfolio computations in the existing services. See RUN.md for Ollama and permissions.
+
+Recommendations use Spring Boot POST /api/recommendations/criteria. Set GROQ_API_KEY only for the backend to opt into Groq strict JSON extraction, otherwise use Ollama. See RUN.md. Never include credentials or customer records in prompts.
+
+Agency historical recommendations use authenticated GET /api/manage/market/shortlist in Recommendations.java, through the Next proxy. See decision 0008. The shortlist is independent of the fleet optimizer. Run the backend Maven tests through the Docker build and the web gates through make test-web and make lint-web.
+
+### Extended simulation and historical portfolios
+- After make up, make simulation-data prepares the sample and expanded CSV using the rental champion. make simulation includes preparation and the opt-in PostgreSQL import. make simulation-check runs the focused Python checks in Docker. Keep data/processed private. See RUN.md and decision 0009.
+- Migration V9 adds simulation provenance. The regular staff fleet and legacy /api/public/vehicles exclude the extension. Storefront uses public GET /api/public/catalog, /api/public/catalog/options and existing public photos. Public pages contain 12 vehicles, server-side availability and filters. Staff GET /api/manage/simulation and /summary are role-scoped. Preserve non-disclosure of registrations and purchases on public routes.
+- GET /api/manage/market/shortlist?portfolio=true screens the historical snapshot and returns up to 30 separate models. POST /api/ai/optimizer/market invokes the existing model store and integer optimizer. The marketplace and user-facing dashboard use the same Next.js proxy. Keep anonymous price evidence separate from registrations and private details.
+
+### FleetSense identity and imagery
+Use frontend/src/design-system/components/fleet-logo.tsx, app/icon.svg and vehicle-visual.tsx for dashboards and rental images. frontend/public/maroc/studio.png is a 4×4 shared AI illustration sheet. The reservation response includes the scoped vehicle fields and first image ID for authenticated display. See docs/design-system.md and docs/reports/feature-12-visual-identity.md.
+
+### Customer journey
+Migration V10 adds private saved vehicles, optional branch pins, proposed dates and a separate extension relationship. CustomerJourney.java and Rentals.java serve the catalog, the per-month public calendar, scoped customer preferences and agency date reviews. The public calendar only returns blocked pickup days. An exclusion requires the booking owner's session. Vehicle details route /cars/[id] uses frontend/src/features/journey. Customer strings use the LanguageProvider (fr/en/ar). See decision 0010 and RUN.md. Run backend/tests/rentals.mjs only against an isolated disposable stack.
+
+## Retrieval
+Use make up-rag to start the optional CPU embedding and vector services. make stop-rag restores default keyword retrieval. The dedicated pgvector instance holds only public guidance and is disposable. Do not alter PostgreSQL 16 business volumes. Copilot.java gates sources by account role. GuidanceIndex.java combines with the text matcher and has no training step. Live offers come from Rentals.catalog and business metrics from Insights.performance. The frontend component lives under features/recommendations/copilot.tsx. No external generation until the user opts in. See decision 0011.
+
+## Conversational Copilot
+The optional Groq planner in Recommendations.interpret routes questions to the authenticated role's allowlisted passages before retrieval. Copilot.java validates criteria and dates. The browser holds at most three previous opt-in questions in component state and renders server evidence separately. The investment copilot and investment form share features/recommendations/investment-defaults.ts. See decision 0012.
+
+## Delivery verification
+
+Use RUN.md for current Docker setup, DEMO_GUIDE.md for the live walkthrough,
+AI_FEATURES.md for model boundaries and FINAL_TEST_REPORT.md for results.
+Run `node backend/tests/delivery.mjs` only on a seeded local QA stack with
+TEST_URL pointing to the frontend and ADMIN_EMAIL and ADMIN_PASSWORD supplied
+through the environment. The public catalog pages matching IDs before loading
+photos and ratings. Keep sorting deterministic across pages.

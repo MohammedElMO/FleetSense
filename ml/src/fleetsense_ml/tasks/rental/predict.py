@@ -98,3 +98,11 @@ class RentalPredictor:
             source=self.card["source"],
             model_version=self.model_version,
         )
+
+
+def variant_key(make: str, model: str) -> tuple[str, str]:
+    return ("".join(filter(str.isalnum, make.lower())), "".join(filter(str.isalnum, model.lower())))
+
+
+def variants_for(model: RentalPredictor) -> dict[tuple[str, str, int, bool], RentalVehicle]:
+    return {(*variant_key(v.make, v.model), v.year, v.automatic): v for v in model.options.vehicles}

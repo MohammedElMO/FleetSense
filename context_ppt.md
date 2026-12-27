@@ -1,3 +1,5 @@
+> Archive de travail. Pour la présentation actuelle, consulter [le guide du jury](DEMO_GUIDE.md) et [les fonctionnalités IA](AI_FEATURES.md).
+
 # FleetSense AI · Guide de présentation pour l’équipe
 
 **Question du professeur** — Quels véhicules une agence marocaine doit-elle acheter pour maximiser son bénéfice avec un budget limité ?

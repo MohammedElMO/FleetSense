@@ -61,3 +61,34 @@ def test_catalog():
         assert len({v.name for v in options}) == len(options) == 30
         assert all(v.price > 0 and 0 <= v.loss <= v.price for v in options)
         assert any(v.matched for v in options)
+
+
+def test_market_rejects_duplicate_inventory():
+    from fleetsense_api.errors import ApiError
+    from fleetsense_api.routers.optimizer import MarketPlan, market
+
+    row = dict(
+        listing=3,
+        make="Renault",
+        model="Clio",
+        year=2021,
+        price=110000,
+        km=80000,
+        fuel="Diesel",
+        gearbox="Manual",
+    )
+    plan = MarketPlan(
+        listings=[row, row],
+        city="Casablanca",
+        budget=250000,
+        maximum=2,
+        days=200,
+        roi=10,
+        caution=25,
+        maintenance=4000,
+        fixed=11000,
+        variable=0,
+        unexpected=6000,
+    )
+    with pytest.raises(ApiError):
+        market(None, plan)

@@ -351,3 +351,12 @@
 [data-sidebar=header] a span{color:white}
 [data-sidebar=menu-button][data-active=true]{box-shadow:inset 3px 0 var(--fs-gold)}
 body {background:var(--fs-canvas);color:var(--fs-text)}
+
+@media print {
+  body:has([data-portfolio]) *:has([data-portfolio]) {display:block!important;overflow:visible!important;position:static!important;max-height:none!important;margin:0!important;padding:0!important;width:100%!important}
+  body:has([data-portfolio]) *:not(:has([data-portfolio])):not([data-portfolio],[data-portfolio] *) {display:none!important}
+  [data-portfolio] button,[data-portfolio] img {display:none!important}
+  [data-portfolio] {color:black;background:white;overflow:visible!important;font-size:11pt}
+  [data-portfolio]::before {content:"FleetSense • Simulation d’investissement";font-size:18pt;font-weight:700}
+  [data-portfolio] div {break-inside:avoid}
+}

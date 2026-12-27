@@ -8,7 +8,6 @@ export async function sessionFetch(request: Request) {
     method: "POST", headers: { "X-FleetSense": "1" },
   }).then(r => r.ok).finally(() => { renewing = undefined; });
   if (await renewing) return fetch(retry);
-  if (location.pathname.startsWith("/lab")) location.assign("/");
   return response;
 }
 

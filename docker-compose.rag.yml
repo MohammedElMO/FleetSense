@@ -1,0 +1,24 @@
+# Local retrieval services. Neither publishes a host port.
+services:
+  vectors:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-local-fleetsense-only}
+      POSTGRES_DB: guidance
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-d", "guidance"]
+      interval: 5s
+      retries: 12
+  embeddings:
+    image: ghcr.io/huggingface/text-embeddings-inference:cpu-1.8
+    command: ["--model-id", "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2", "--tokenization-workers", "1", "--max-batch-tokens", "1024", "--max-client-batch-size", "16", "--dtype", "float32"]
+    volumes:
+      - embeddings-cache:/data
+  backend:
+    environment:
+      VECTOR_URL: jdbc:postgresql://vectors:5432/guidance?connectTimeout=2&socketTimeout=5
+      EMBEDDING_URL: http://embeddings:80/embed
+volumes:
+  embeddings-cache:

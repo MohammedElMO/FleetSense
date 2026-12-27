@@ -9,6 +9,16 @@ showroom-data:
 showroom: showroom-data
 	docker compose --profile demo run --rm import-fleet
 
+.PHONY: simulation-data simulation simulation-check
+simulation-check:
+	docker compose run --rm --no-deps -v "$(CURDIR)/ml:/repo/ml" -e PYTHONPATH=/repo/ml/src --entrypoint sh trainer -c "cd /repo/ml && uv sync --inexact --only-group dev --frozen && ruff format --check src/fleetsense_ml/data/simulation.py src/fleetsense_api/routers/optimizer.py tests/test_optimizer.py && ruff check src/fleetsense_ml/data/simulation.py src/fleetsense_api/routers/optimizer.py src/fleetsense_ml/tasks/optimizer/solve.py src/fleetsense_ml/tasks/rental/predict.py tests/test_optimizer.py && pytest tests/test_optimizer.py"
+
+simulation-data: showroom-data
+	docker compose run --rm --no-deps -v "$(CURDIR)/ml/src:/app/src:ro" -v "$(CURDIR)/release/models:/app/snapshot:ro" -e FLEETSENSE_SNAPSHOT=/app/snapshot -e PYTHONPATH=/app/src --entrypoint python trainer -m fleetsense_ml.data.simulation
+
+simulation: simulation-data
+	docker compose --profile demo run --rm import-fleet psql -h postgres -U postgres -d fleetsense -v ON_ERROR_STOP=1 -f /demo/expanded.sql
+
 SUBMODELS ?=
 TRIALS    ?=
 RUN       ?=
@@ -87,3 +97,10 @@ up:               ## Full stack in Docker (ml-api + frontend)
 
 down:             ## Stop the stack
 	docker compose down
+
+.PHONY: up-rag stop-rag
+up-rag: ## Enable the role-aware assistant with local multilingual embeddings
+	docker compose -f docker-compose.yml -f docker-compose.rag.yml up -d --build
+stop-rag: ## Return to lexical retrieval without stopping the rental database
+	docker compose up -d --no-deps backend
+	docker compose -f docker-compose.yml -f docker-compose.rag.yml stop embeddings vectors

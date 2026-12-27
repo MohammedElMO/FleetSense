@@ -4,7 +4,6 @@
 export * from "./format";
 
 // layout
-export { AppShell } from "./components/app-shell";
 export { FeaturePage } from "./components/feature-page";
 export { Section } from "./components/section";
 export { Callout } from "./components/callout";

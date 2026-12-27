@@ -32,7 +32,7 @@ class Bid(BaseModel):
     available: int = Field(ge=1, le=100)
 
 
-class FleetRequest(BaseModel):
+class FleetLimits(BaseModel):
     model_config = ConfigDict(strict=True, extra="forbid")
     city: str
     budget: int = Field(gt=0, le=1_000_000_000)
@@ -45,6 +45,9 @@ class FleetRequest(BaseModel):
     fixed: Money
     variable: Money
     unexpected: Money
+
+
+class FleetRequest(FleetLimits):
     bids: dict[str, Bid] = Field(min_length=1, max_length=75)
 
 

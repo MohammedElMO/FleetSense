@@ -26,6 +26,8 @@ dependencies = [
 
 [dependency-groups]
 api = [
+    "onnxruntime>=1.20,<1.25",
+    "pillow>=11",
     "fastapi>=0.110",
     "uvicorn[standard]>=0.29",
 ]
