@@ -5,7 +5,7 @@
 ## Presentation and handoff
 
 - [Professor demonstration](DEMO_GUIDE.md) · [AI methods and limitations](AI_FEATURES.md) · [Verification report](FINAL_TEST_REPORT.md)
-- Use the private delivery archive for the presentation. It includes the uncommitted local release and offline demo tables. Never publish the research extracts or share a private .env file.
+- [Complete team context and speaking notes](TEAM_CONTEXT.md). The code and models are on GitHub. The private FleetSense-Team-Handoff.zip supplies the demo tables.
 - [Start the project](RUN.md#delivery) from the extracted project root. The default stack supports local search. Use the RAG overlay for vector retrieval and opt into Groq for conversational understanding.
 
 ## Rental workspace and seven AI features

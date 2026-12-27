@@ -17,10 +17,10 @@ Open [FleetSense](http://localhost:3000). To stop without removing data use `doc
 
 ### On a teammate’s computer
 
-1. Use the extracted FleetSense folder from the private ZIP. The branch by itself does not contain all release changes or demo extracts. Skip the Git checkout steps below. For a separate database on a machine already running FleetSense, first stop the existing stack and use a different Compose project name consistently.
+1. Check out feat/role-dashboards as shown below. For the full demo, copy the data/processed/merged folder from the private FleetSense-Team-Handoff.zip into the same location in the checkout. See [team context](TEAM_CONTEXT.md).
 2. Start Docker Desktop. Copy .env.example to .env only for a new installation. Uncomment ADMIN_EMAIL and ADMIN_PASSWORD, entering a new address and a unique 16–72 character password. The private Groq key is optional. Do not reuse an exposed key.
 3. Build with the first command below. With limited RAM, omit the second -f option and its file to use the five-service version. Internet is needed on first build. A cached model download can take a few minutes.
-4. On an empty **local demo** database, load the three included CSVs with the second command. Skip this on the presentation machine which is already populated. The script imports historical listings and simulated rentals, never the original accounts or private customer data.
+4. On an empty **local demo** database, load the three privately supplied CSVs with the second command. Skip this on the presentation machine which is already populated. The script imports historical listings and simulated rentals, never the original accounts or private customer data.
 
 ```powershell
 docker compose -f docker-compose.yml -f docker-compose.rag.yml up -d --build --wait
