@@ -10,16 +10,16 @@ Authors: Amine Bouaouda, Mohammed El Amrani and Oussama Ouabbad. Supervisor: Dr.
 
 First checkout:
 
-    git clone --branch feat/role-dashboards https://github.com/MohammedElMO/FleetSense.git
+    git clone --branch main https://github.com/MohammedElMO/FleetSense.git
     cd FleetSense
 
 Existing checkout with a clean working tree:
 
     git fetch origin
-    git switch feat/role-dashboards
-    git pull --ff-only origin feat/role-dashboards
+    git switch main
+    git pull --ff-only origin main
 
-The private team ZIP contains data/processed/merged. Copy that directory into the checkout before starting the demo. The CSVs contain fleet, market and simulation records. The parquet file supports offline experiments. Use the extracts privately for academic work. Attribution and usage notes are in data/catalog.yaml and docs/decisions. Never share credentials or copy an existing production database.
+The main branch includes data/processed/merged. Follow RUN.md to import the demo records. The CSVs contain fleet, market and simulation records. The parquet file supports offline experiments. The extracts are for academic research. The Avito sources have no stated redistribution licence. Attribution and usage notes are in data/catalog.yaml and docs/decisions. Never share credentials or copy an existing production database.
 
 Start Docker Desktop. For a fresh installation create .env from .env.example and configure ADMIN_EMAIL and ADMIN_PASSWORD. Keep credentials local. The first administrator is created during initial startup. Groq is optional. Use a personally configured key if testing generated answers.
 

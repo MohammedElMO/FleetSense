@@ -5,7 +5,7 @@
 ## Presentation and handoff
 
 - [Professor demonstration](DEMO_GUIDE.md) · [AI methods and limitations](AI_FEATURES.md) · [Verification report](FINAL_TEST_REPORT.md)
-- [Complete team context and speaking notes](TEAM_CONTEXT.md). The code and models are on GitHub. The private FleetSense-Team-Handoff.zip supplies the demo tables.
+- [Complete team context and speaking notes](TEAM_CONTEXT.md). The code and models are on GitHub. The demo tables are included in data/processed/merged on main.
 - [Start the project](RUN.md#delivery) from the extracted project root. The default stack supports local search. Use the RAG overlay for vector retrieval and opt into Groq for conversational understanding.
 
 ## Rental workspace and seven AI features
